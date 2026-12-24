@@ -61,23 +61,27 @@ OMP_NUM_THREADS=2 python benchmarks/ocr.py ocr-models
 
 The printed and skewed controls require ten exact lines. The blank and severely blurred controls require abstention. The [benchmark](../benchmarks/ocr.py) downsamples printed pages and adds blur and noise. Each seed renders 42 pages of five lines. Each known line counts once. A missing region or no suggestion counts as withheld. A changed space, an incorrect digit or multiple suggestions for one line counts as wrong. A digit change means the sequence of digits differs, including additions and omissions.
 
-The previously published seed 5603 informed development. On these 210 lines the three-crop check gave 143 exact, 3 wrong and 64 withheld. The current check gave 114 exact, 0 wrong and 96 withheld. The thresholds were fixed before running three fresh seeds. The following totals cover **only the 630 fresh lines**.
+The detector can return slightly different coordinates on different CPU architectures for identical pixels. In the skewed control this moved one expanded crop from 283.72 to 285.31 pixels wide. Always rounding up had withheld the Linux reading. The recognizer now uses the nearest integer width to minimize aspect error. Both observed quadrilaterals are regression cases with the same 0.90 minimum digit score.
+
+The [benchmark](../benchmarks/ocr.py) uses three groups. Development seed 5603 yielded 118 exact, zero wrong and 92 withheld with the current checks. Seeds 7109, 9689 and 14591 were used for regression after the width change. These yielded 289 exact, 30 wrong and 311 withheld. One confident substitution and 29 missing spaces survived.
+
+The table below uses **630 additional lines** generated after fixing the crop width rule. The new seeds share layouts, fonts and noise distributions with earlier tests. They test repeatability on new examples under these conditions.
 
 | Policy | Exact | Wrong | Of those wrong, digits changed | Withheld |
 | --- | ---: | ---: | ---: | ---: |
-| One crop | 404 | 121 | 14 | 105 |
-| Three agreeing crops | 347 | 76 | 5 | 207 |
-| Also require 0.90 per digit | 306 | 51 | 3 | 273 |
-| Also check contrast (current) | 294 | 29 | 1 | 307 |
+| One crop | 404 | 129 | 8 | 97 |
+| Three agreeing crops | 350 | 74 | 4 | 206 |
+| Also require 0.90 per digit | 310 | 53 | 1 | 267 |
+| Also check contrast (current) | 294 | 33 | 0 | 303 |
 
-Compared with three agreeing crops, the current policy withheld 47 wrong readings and 53 correct ones. Results varied sharply by font and content.
+Compared with three agreeing crops, the current policy withheld 41 wrong readings and 56 correct ones. All 33 remaining errors involved spacing alone.
 
 | Current policy by seed | Exact | Wrong | Withheld |
 | --- | ---: | ---: | ---: |
-| 7109 · Three-digit groups, Pillow default font | 119 | 0 | 91 |
-| 9689 · Dates, times and identifiers, Pillow default font | 147 | 1 | 62 |
-| 14591 · Dates, times and identifiers, OpenCV Hershey Duplex | 28 | 28 | 154 |
+| 37231 · Three-digit groups, Pillow default font | 120 | 0 | 90 |
+| 79181 · Dates, times and identifiers, Pillow default font | 144 | 0 | 66 |
+| 61961 · Dates, times and identifiers, OpenCV Hershey Duplex | 30 | 33 | 147 |
 
-All 28 errors on Hershey Duplex dropped a space. The remaining error changed `Serial 970-524` to `Serial 970-624` despite a mean score of 0.990 and a weakest digit score of 0.992 on the original crop. See [full counts and runtime versions](../benchmarks/results/v0.4/ocr.json).
+See [full counts and runtime versions](../benchmarks/results/v0.4/ocr.json).
 
 These synthetic pages cannot establish historical accuracy. The first field validation priority is to have two reviewers independently transcribe unseen pages from each target collection before seeing OCR output. Resolve disagreements against the scans, preserve unreadable fields as unknown, then measure missed regions, withheld lines, substitutions and omissions separately by print quality and typeface.

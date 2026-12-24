@@ -135,10 +135,15 @@ def main():
                 "min_score": 0.95,
                 "min_digit_score": ocr._MIN_DIGIT,
                 "development": [trial(det, rec, labels, 5603, "groups")],
-                "held_out": [
+                "regression": [
                     trial(det, rec, labels, 7109, "groups"),
                     trial(det, rec, labels, 9689, "records"),
                     trial(det, rec, labels, 14591, "duplex"),
+                ],
+                "held_out": [
+                    trial(det, rec, labels, 37231, "groups"),
+                    trial(det, rec, labels, 79181, "records"),
+                    trial(det, rec, labels, 61961, "duplex"),
                 ],
             },
             indent=2,

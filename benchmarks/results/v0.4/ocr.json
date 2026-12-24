@@ -18,37 +18,37 @@
       "multiple": 0,
       "policies": {
         "single": {
-          "exact": 165,
-          "wrong": 22,
-          "withheld": 23,
-          "wrong_with_digit_change": 6,
+          "exact": 166,
+          "wrong": 20,
+          "withheld": 24,
+          "wrong_with_digit_change": 5,
           "wrong_spacing_only": 14
         },
         "three_crops": {
-          "exact": 143,
-          "wrong": 3,
+          "exact": 146,
+          "wrong": 0,
           "withheld": 64,
-          "wrong_with_digit_change": 2,
+          "wrong_with_digit_change": 0,
           "wrong_spacing_only": 0
         },
         "digit_floor": {
-          "exact": 119,
-          "wrong": 1,
-          "withheld": 90,
+          "exact": 122,
+          "wrong": 0,
+          "withheld": 88,
           "wrong_with_digit_change": 0,
           "wrong_spacing_only": 0
         },
         "digit_and_contrast": {
-          "exact": 114,
+          "exact": 118,
           "wrong": 0,
-          "withheld": 96,
+          "withheld": 92,
           "wrong_with_digit_change": 0,
           "wrong_spacing_only": 0
         }
       }
     }
   ],
-  "held_out": [
+  "regression": [
     {
       "seed": 7109,
       "layout": "groups",
@@ -57,23 +57,23 @@
       "multiple": 0,
       "policies": {
         "single": {
-          "exact": 165,
-          "wrong": 11,
-          "withheld": 34,
-          "wrong_with_digit_change": 3,
-          "wrong_spacing_only": 7
+          "exact": 164,
+          "wrong": 16,
+          "withheld": 30,
+          "wrong_with_digit_change": 4,
+          "wrong_spacing_only": 9
         },
         "three_crops": {
-          "exact": 144,
-          "wrong": 0,
+          "exact": 142,
+          "wrong": 2,
           "withheld": 66,
-          "wrong_with_digit_change": 0,
+          "wrong_with_digit_change": 2,
           "wrong_spacing_only": 0
         },
         "digit_floor": {
-          "exact": 125,
+          "exact": 123,
           "wrong": 0,
-          "withheld": 85,
+          "withheld": 87,
           "wrong_with_digit_change": 0,
           "wrong_spacing_only": 0
         },
@@ -94,30 +94,30 @@
       "multiple": 0,
       "policies": {
         "single": {
-          "exact": 177,
-          "wrong": 9,
-          "withheld": 24,
-          "wrong_with_digit_change": 6,
+          "exact": 172,
+          "wrong": 11,
+          "withheld": 27,
+          "wrong_with_digit_change": 7,
           "wrong_spacing_only": 2
         },
         "three_crops": {
-          "exact": 168,
-          "wrong": 3,
-          "withheld": 39,
+          "exact": 167,
+          "wrong": 2,
+          "withheld": 41,
           "wrong_with_digit_change": 1,
           "wrong_spacing_only": 1
         },
         "digit_floor": {
-          "exact": 151,
+          "exact": 146,
           "wrong": 2,
-          "withheld": 57,
+          "withheld": 62,
           "wrong_with_digit_change": 1,
           "wrong_spacing_only": 1
         },
         "digit_and_contrast": {
-          "exact": 147,
+          "exact": 141,
           "wrong": 1,
-          "withheld": 62,
+          "withheld": 68,
           "wrong_with_digit_change": 1,
           "wrong_spacing_only": 0
         }
@@ -131,32 +131,145 @@
       "multiple": 0,
       "policies": {
         "single": {
-          "exact": 62,
-          "wrong": 101,
-          "withheld": 47,
-          "wrong_with_digit_change": 5,
+          "exact": 60,
+          "wrong": 100,
+          "withheld": 50,
+          "wrong_with_digit_change": 4,
           "wrong_spacing_only": 95
         },
         "three_crops": {
-          "exact": 35,
-          "wrong": 73,
-          "withheld": 102,
+          "exact": 34,
+          "wrong": 69,
+          "withheld": 107,
+          "wrong_with_digit_change": 2,
+          "wrong_spacing_only": 66
+        },
+        "digit_floor": {
+          "exact": 29,
+          "wrong": 46,
+          "withheld": 135,
+          "wrong_with_digit_change": 2,
+          "wrong_spacing_only": 43
+        },
+        "digit_and_contrast": {
+          "exact": 29,
+          "wrong": 29,
+          "withheld": 152,
+          "wrong_with_digit_change": 0,
+          "wrong_spacing_only": 29
+        }
+      }
+    }
+  ],
+  "held_out": [
+    {
+      "seed": 37231,
+      "layout": "groups",
+      "lines": 210,
+      "missed": 0,
+      "multiple": 0,
+      "policies": {
+        "single": {
+          "exact": 163,
+          "wrong": 17,
+          "withheld": 30,
+          "wrong_with_digit_change": 3,
+          "wrong_spacing_only": 9
+        },
+        "three_crops": {
+          "exact": 144,
+          "wrong": 4,
+          "withheld": 62,
+          "wrong_with_digit_change": 1,
+          "wrong_spacing_only": 1
+        },
+        "digit_floor": {
+          "exact": 124,
+          "wrong": 2,
+          "withheld": 84,
+          "wrong_with_digit_change": 0,
+          "wrong_spacing_only": 1
+        },
+        "digit_and_contrast": {
+          "exact": 120,
+          "wrong": 0,
+          "withheld": 90,
+          "wrong_with_digit_change": 0,
+          "wrong_spacing_only": 0
+        }
+      }
+    },
+    {
+      "seed": 79181,
+      "layout": "records",
+      "lines": 210,
+      "missed": 0,
+      "multiple": 0,
+      "policies": {
+        "single": {
+          "exact": 185,
+          "wrong": 4,
+          "withheld": 21,
+          "wrong_with_digit_change": 1,
+          "wrong_spacing_only": 1
+        },
+        "three_crops": {
+          "exact": 173,
+          "wrong": 1,
+          "withheld": 36,
+          "wrong_with_digit_change": 1,
+          "wrong_spacing_only": 0
+        },
+        "digit_floor": {
+          "exact": 156,
+          "wrong": 1,
+          "withheld": 53,
+          "wrong_with_digit_change": 1,
+          "wrong_spacing_only": 0
+        },
+        "digit_and_contrast": {
+          "exact": 144,
+          "wrong": 0,
+          "withheld": 66,
+          "wrong_with_digit_change": 0,
+          "wrong_spacing_only": 0
+        }
+      }
+    },
+    {
+      "seed": 61961,
+      "layout": "duplex",
+      "lines": 210,
+      "missed": 0,
+      "multiple": 0,
+      "policies": {
+        "single": {
+          "exact": 56,
+          "wrong": 108,
+          "withheld": 46,
           "wrong_with_digit_change": 4,
-          "wrong_spacing_only": 68
+          "wrong_spacing_only": 102
+        },
+        "three_crops": {
+          "exact": 33,
+          "wrong": 69,
+          "withheld": 108,
+          "wrong_with_digit_change": 2,
+          "wrong_spacing_only": 67
         },
         "digit_floor": {
           "exact": 30,
-          "wrong": 49,
-          "withheld": 131,
-          "wrong_with_digit_change": 2,
-          "wrong_spacing_only": 46
+          "wrong": 50,
+          "withheld": 130,
+          "wrong_with_digit_change": 0,
+          "wrong_spacing_only": 50
         },
         "digit_and_contrast": {
-          "exact": 28,
-          "wrong": 28,
-          "withheld": 154,
+          "exact": 30,
+          "wrong": 33,
+          "withheld": 147,
           "wrong_with_digit_change": 0,
-          "wrong_spacing_only": 28
+          "wrong_spacing_only": 33
         }
       }
     }
