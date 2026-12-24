@@ -1,5 +1,6 @@
 """Text evidence stays inspectable without a network or pretrained dependencies."""
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -152,6 +153,12 @@ def test_real_ocr(condition, tmp_path):
         r = ocr.run(source, {"model_dir": directory}, tmp_path)
     if condition in ("printed", "skew"):
         assert r["status"] == "measured"
+        if condition == "skew":
+            # Include only this generated fixture in diagnostics, never user documents.
+            print("Skewed raster SHA-256", hashlib.sha256(page.tobytes()).hexdigest())
+            for row in json.loads((tmp_path / "ocr.json").read_text()):
+                if row["withheld_reason"]:
+                    print("Withheld region", json.dumps(row, sort_keys=True))
         assert [c["suggestion"] for c in r["candidates"]] == lines
     else:
         assert r["status"] == "inconclusive"
