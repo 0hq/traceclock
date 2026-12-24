@@ -9,7 +9,7 @@ from scipy.signal import find_peaks
 
 from .core import result, write_csv
 from .media import audio
-from .sync import _correlate
+from .sync import _blocks
 
 _EXTS = {".wav", ".flac", ".m4a", ".mp3", ".aac", ".ogg", ".opus", ".aif", ".aiff", ".mp4", ".webm"}
 
@@ -35,6 +35,25 @@ def _resolve(hits, separation, threshold, margin):
             continue
         accepted.append((t, name, score))
     return sorted(accepted), count
+
+
+def _hits(x, y, label, cutoff):
+    """Find score peaks with the adjacent sample on each side of a block."""
+    previous = None
+    offset, left = 0, -1.0
+    for start, corr in _blocks(x, y):
+        current = np.abs(corr)
+        if previous is not None:
+            scores = np.r_[left, previous, current[0]]
+            idx, _ = find_peaks(scores, height=cutoff)
+            yield from ((offset + int(i) - 1, label, float(scores[i])) for i in idx)
+        left = -1.0 if previous is None else previous[-1]
+        previous = current
+        offset = start
+    if previous is not None:
+        scores = np.r_[left, previous, -1.0]
+        idx, _ = find_peaks(scores, height=cutoff)
+        yield from ((offset + int(i) - 1, label, float(scores[i])) for i in idx)
 
 
 def run(path, options, out):
@@ -67,7 +86,7 @@ def run(path, options, out):
             "Check rate_hz (100–48000), 0 <= min_margin < min_score <= 1 and positive separation_s"
         )
     gap = max(1, round(sep * rate))
-    x = audio(path, rate).astype(float)
+    x = audio(path, rate)
     hits = []
     notices = []
     for file in files:
@@ -75,11 +94,9 @@ def run(path, options, out):
         if not max(32, rate // 10) <= len(y) <= len(x) or np.std(y) < 1e-10:
             notices.append(f"Skipped {file.name}: too long, too short or flat.")
             continue
-        score = np.abs(_correlate(x, y))
-        # Include endpoints, and keep slightly sub-threshold competitors
-        # until the competing-label margin has been checked.
-        idx, _ = find_peaks(np.r_[-1.0, score, -1.0], height=threshold - margin, distance=gap + 1)
-        hits.extend((int(i), file.stem, float(score[i])) for i in idx - 1)
+        # Keep slightly sub-threshold competitors until the competing-label
+        # margin check. Suppress nearby repeats jointly across all templates.
+        hits.extend(_hits(x, y, file.stem, threshold - margin))
     selected, ambiguous = _resolve(hits, gap, threshold, margin)
     write_csv(
         out / "cues.csv",

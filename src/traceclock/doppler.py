@@ -18,14 +18,14 @@ _RATE = 8000
 
 def _xyz(lat, lon, alt):
     """Geodetic coordinates to Earth-centred Earth-fixed metres (WGS84)."""
-    lat, lon, alt = float(lat), float(lon), float(alt)
-    if not (-90 <= lat <= 90 and -180 <= lon <= 180 and math.isfinite(alt)):
+    lat, lon, alt = np.asarray([lat, lon, alt], dtype=float)
+    if not (np.all(np.abs(lat) <= 90) and np.all(np.abs(lon) <= 180) and np.all(np.isfinite(alt))):
         raise ValueError("Invalid latitude, longitude or altitude")
     phi, lam = np.radians([lat, lon])
     e2 = 0.00669437999014
     n = 6378137.0 / np.sqrt(1.0 - e2 * np.sin(phi) ** 2)
     r = (n + alt) * np.cos(phi)
-    return np.array([r * np.cos(lam), r * np.sin(lam), (n * (1 - e2) + alt) * np.sin(phi)])
+    return np.stack([r * np.cos(lam), r * np.sin(lam), (n * (1 - e2) + alt) * np.sin(phi)], axis=-1)
 
 
 def _rows(path, fields):
@@ -40,14 +40,16 @@ def _tracks(path, max_gap):
     tracks = defaultdict(list)
     for row in _rows(path, {"time", "lat", "lon", "alt_m"}):
         key = row.get("flight") or "1"
-        tracks[key].append((parse_time(row["time"]), _xyz(row["lat"], row["lon"], row["alt_m"])))
+        tracks[key].append(
+            (parse_time(row["time"]), float(row["lat"]), float(row["lon"]), float(row["alt_m"]))
+        )
     result = {}
     for key, rows in tracks.items():
         rows.sort(key=lambda row: row[0])
-        t = np.array([row[0] for row in rows], dtype=float)
+        t, lat, lon, height = np.asarray(rows, dtype=float).T
         if len(t) < 2 or np.any(np.diff(t) <= 0):
             raise ValueError("Each flight needs at least two distinct, nonduplicated times")
-        xyz = np.array([row[1] for row in rows])
+        xyz = _xyz(lat, lon, height)
         # Never interpolate across gaps in a flight log.
         result[key] = [
             (t[idx], xyz[idx])
@@ -145,38 +147,99 @@ def _compare(arrival, log_factor, offsets, observed, starts):
     pred = np.interp(starts[:, None] + offsets, arrival, log_factor)
     errors = observed - pred
     intercept = errors.mean(axis=1)
-    rmse = np.sqrt(np.mean((errors - intercept[:, None]) ** 2, axis=1))
+    errors -= intercept[:, None]
+    rmse = np.sqrt(np.einsum("ij,ij->i", errors, errors) / len(offsets))
     # Require both shape agreement and low absolute pitch error.
-    score = np.exp(-0.5 * ((rmse / 0.025) ** 2 + (rmse / observed.std()) ** 2))
+    # Reserve zero for missing coverage, even when a poor fit would underflow.
+    log_score = -0.5 * ((rmse / 0.025) ** 2 + (rmse / observed.std()) ** 2)
+    score = np.exp(np.maximum(log_score, -700))
     return score, intercept, rmse
 
 
+def _assign(scores):
+    """Maximum-sum, one-to-one assignment on all covered starts.
+
+    A zero means no comparison. Never allow a missing pairing to displace a
+    complete assignment, even if one of the covered scores is extremely low.
+    """
+    _, events, flights = scores.shape
+    if events > flights:
+        return np.empty(0, dtype=int), np.empty((0, events), dtype=int), np.empty((0, events))
+    starts = np.flatnonzero(scores.any(axis=2).all(axis=1))
+    # A single event or distinct row maxima need no combinatorial search.
+    active = scores[starts]
+    best = active.argmax(axis=2)
+    if events == 2:
+        conflict = np.flatnonzero(best[:, 0] == best[:, 1])
+        if conflict.size:
+            # If both rows prefer one flight, an optimal assignment gives
+            # that flight to one row and its best available rival to the other.
+            rows = active[conflict]
+            pair = np.arange(len(conflict))
+            winner = best[conflict, 0]
+            preferred = rows[pair, :, winner]
+            rows[pair, :, winner] = 0
+            alternatives = rows.argmax(axis=2)
+            backup = rows.max(axis=2)
+            loss = np.where(backup > 0, preferred - backup, np.inf)
+            give_up = loss.argmin(axis=1)
+            best[conflict, give_up] = alternatives[pair, give_up]
+    elif events > 2:
+        conflicts = np.any(np.diff(np.sort(best, axis=1), axis=1) == 0, axis=1)
+        for i in np.flatnonzero(conflicts):
+            matrix = active[i]
+            _, best[i] = linear_sum_assignment(np.where(matrix > 0, matrix, -events), maximize=True)
+    selected = np.take_along_axis(active, best[:, :, None], axis=2)[:, :, 0]
+    ok = (selected > 0).all(axis=1)
+    if events == 2:
+        # Both alternatives can be missing, leaving a duplicate choice.
+        ok &= best[:, 0] != best[:, 1]
+    return starts[ok], best[ok], selected[ok]
+
+
 def _search(events, tracks, observer, c, starts):
+    """Retain only the five separated hypotheses that can reach the final list."""
+    if len(events) > len(tracks):
+        return [], np.empty(0, dtype=int)
     scores = np.zeros((len(starts), len(events), len(tracks)))
+    first = starts[0] + min(t[0] for t, _ in events.values())
+    last = starts[-1] + max(t[-1] for t, _ in events.values())
     for j, segments in enumerate(tracks.values()):
         for t, xyz in segments:
+            # Valid arrival curves are monotone, so endpoint checks are exact.
+            if t[0] > last or t[-1] + np.linalg.norm(xyz[-1] - observer) / c < first:
+                continue
             forecast = _prediction(t, xyz, observer, c)
             if forecast is None:
                 continue
             for i, (offsets, observed) in enumerate(events.values()):
                 lo = np.searchsorted(starts, forecast[0][0] - offsets[0])
                 hi = np.searchsorted(starts, forecast[0][-1] - offsets[-1], side="right")
-                block = max(1, min(256, 1000000 // len(offsets)))
+                block = max(1, min(2048, 262144 // len(offsets)))
                 for a in range(lo, hi, block):
                     b = min(a + block, hi)
                     score, _, _ = _compare(*forecast, offsets, observed, starts[a:b])
                     scores[a:b, i, j] = np.maximum(scores[a:b, i, j], score)
-    # Assign different flights to distinct observed events.
+    valid, ids, values = _assign(scores)
     flights = list(tracks)
-    for k, matrix in enumerate(scores):
-        # A missing event is disallowed even if another event has a perfect fit.
-        rows, cols = linear_sum_assignment(
-            np.where(matrix > 0, matrix, -len(events)), maximize=True
-        )
-        values = matrix[rows, cols]
-        if len(values) < len(events) or values.min() <= 0:
-            continue
-        yield float(values.mean()), k, [flights[j] for j in cols], float(values.min())
+    results = []
+    if valid.size:
+        means = values.mean(axis=1)
+        times = starts[valid]
+        for _ in range(5):
+            i = int(means.argmax())
+            if means[i] <= 0:
+                break
+            results.append(
+                (
+                    float(means[i]),
+                    int(valid[i]),
+                    [flights[j] for j in ids[i]],
+                    float(values[i].min()),
+                )
+            )
+            means[np.abs(times - times[i]) < 3] = 0
+    return results, valid
 
 
 def _write_fit(out, events, tracks, site, c, start, ids):
@@ -186,6 +249,11 @@ def _write_fit(out, events, tracks, site, c, start, ids):
         for (key, (offsets, observed)), flight in zip(events.items(), ids):
             best = None
             for t, xyz in tracks[flight]:
+                if (
+                    t[0] - offsets[0] > start
+                    or t[-1] + np.linalg.norm(xyz[-1] - site) / c - offsets[-1] < start
+                ):
+                    continue
                 forecast = _prediction(t, xyz, site, c)
                 if forecast is None:
                     continue
@@ -245,11 +313,19 @@ def run(path: Path, options: dict, out: Path) -> dict:
             "Search too large. Narrow times, sites or tracks to one million comparisons."
         )
     rows = []
+    covered = np.zeros(size, dtype=bool)
     for j, site in enumerate(sites):
         observer = _xyz(site["lat"], site["lon"], site.get("alt_m", 0))
-        for score, k, ids, weakest in _search(events, tracks, observer, c, starts):
+        local, valid = _search(events, tracks, observer, c, starts)
+        covered[valid] = True
+        for score, k, ids, weakest in local:
             rows.append((score, k, j, ids, weakest))
+    result["details"]["tested_start_count"] = int(covered.sum())
     result["details"].update(sites=len(sites), start_count=size, flights=len(tracks), sound_speed=c)
+    if size > 1 and covered.sum() == 1:
+        result["warnings"].append(
+            "Only one requested start had a complete comparison. Widen track coverage."
+        )
     if not rows:
         result["summary"] = "No usable fit with continuous flight coverage for all events."
         return result
@@ -259,11 +335,7 @@ def run(path: Path, options: dict, out: Path) -> dict:
         result["summary"] = "Predicted shifts do not sufficiently explain the observed pitch."
         result["details"]["best_score"] = top
         return result
-    chosen = []
-    for score, k, j, ids, _ in rows:
-        if any(i == j and abs(starts[k] - starts[m]) < 3 for m, i in chosen):
-            continue
-        chosen.append((k, j))
+    for score, k, j, ids, _ in rows[:5]:
         site = sites[j]
         result["candidates"].append(
             {
@@ -275,15 +347,13 @@ def run(path: Path, options: dict, out: Path) -> dict:
                 "score": score,
             }
         )
-        if len(chosen) == 5:
-            break
     site = sites[site_idx]
     observer = _xyz(site["lat"], site["lon"], site.get("alt_m", 0))
     _write_fit(out, events, tracks, observer, c, starts[idx], flights)
     result["artifacts"].append("doppler_fit.csv")
     if len(events) == 1 and len(sites) > 1:
         result["summary"] = "One flyby cannot reliably disambiguate sites. Candidate fits only."
-    elif len(chosen) > 1 and result["candidates"][1]["score"] >= top - 0.05:
+    elif len(rows) > 1 and result["candidates"][1]["score"] >= top - 0.05:
         result["summary"] = "Competing sites or times give similarly good fits."
     else:
         result.update(

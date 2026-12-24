@@ -61,7 +61,10 @@ def _has_clock(step):
         step["status"] == "match"
         and bool(step["candidates"])
         and "time" in step["candidates"][0]
-        and not (step["method"] == "doppler" and step["details"]["start_count"] == 1)
+        and not (
+            step["method"] == "doppler"
+            and step["details"].get("tested_start_count", step["details"]["start_count"]) <= 1
+        )
     )
 
 

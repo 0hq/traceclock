@@ -59,10 +59,12 @@ def scan(args):
     for mode in ("audio", "video"):
         if mode in kinds:
             for hz in [args.nominal] if args.nominal else [50, 60]:
-                opts = {"mode": mode, "nominal": hz}
+                opts = {"mode": mode, "nominal": hz, "device": args.device}
                 if args.grid:
                     opts["reference"] = relative(args.grid)
                 step(f"{mode}-{hz}hz", "enf", **opts)
+    if args.device != "cpu" and not args.grid:
+        raise ValueError("Accelerated ENF search needs --grid")
     if args.grid and not args.nominal:
         raise ValueError("Specify --nominal 50 or 60 with --grid")
     if args.reference_audio:

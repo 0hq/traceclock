@@ -12,7 +12,7 @@ A case joins those measurements on one UTC timeline. You get an offline HTML rep
 Use Python 3.11 or newer in a fresh virtual environment. Install the tagged version from GitHub.
 
 ```sh
-python -m pip install "traceclock @ git+https://github.com/0hq/traceclock.git@v0.1.0"
+python -m pip install "traceclock @ git+https://github.com/0hq/traceclock.git@v0.2.0"
 traceclock demo -o harbor
 ```
 
@@ -39,11 +39,22 @@ traceclock scan interview.mp4 --nominal 50 --grid grid.csv -o grid-check
 
 Analysis works on local files. The explicit `fetch` command uses public archive endpoints. No cloud account or API key is required. FFmpeg is supplied by imageio-ffmpeg on supported platforms. Set `IMAGEIO_FFMPEG_EXE` to use an installed binary.
 
+## Search many recordings
+
+Compile one or more disjoint grid files once, then compare exported ENF traces without decoding the original media again. Use an empty destination for each run.
+
+```sh
+traceclock compile-grid grid.csv --nominal 50 -o grid.npy
+traceclock match-grid clip-a/enf.csv clip-b/enf.csv --nominal 50 --grid grid.npy -o matches.csv
+```
+
+The CPU implementation is the default. With CUDA-enabled PyTorch installed, add `--device cuda` to `match-grid` or `scan`. Only ENF peak search runs on the GPU. See [device setup, benchmarks and controls](docs/performance.md), [grid storage](docs/enf-io.md) and [matching edited broadcasts](docs/sync-performance.md).
+
 ## Choose the evidence
 
 | Method | Inputs and result |
 | --- | --- |
-| [enf](docs/enf.md) | Extract electrical network frequency from audio or light flicker. Compare with a grid CSV. Supports calibrated rolling shutter. |
+| [enf](docs/enf.md) | Extract electrical network frequency from audio or light flicker. Compare with a grid CSV or compiled archive. Supports calibrated rolling shutter. |
 | [archive](docs/cases.md#build-a-provisional-grid-reference) | Build a provisional grid reference from agreeing intervals of independently timed recordings. |
 | [doppler](docs/doppler.md) | Rank candidate times and public recording sites from one or more flybys and historical aircraft tracks, including sound propagation delay. |
 | [sync](docs/cases.md#align-recordings-and-traces) | Find a clip in a longer broadcast, crowd recording or continuous numeric trace such as a seismic channel. Test constant clock drift. |
@@ -78,7 +89,7 @@ print(report["timeline"])
 
 ## What a result means
 
-Version 0.1 is experimental. Thresholds are heuristics. There is no measured general accuracy on historical footage. A plausible wrong match can survive incomplete archives, repeated content, uncertain camera timing, dubbed audio or analog transfer artifacts. A match may date a copy. Test a held-out segment and unrelated controls. Preserve the original material and verify conclusions with independent sources.
+Version 0.2 is experimental. Thresholds are heuristics. There is no measured general accuracy on historical footage. A plausible wrong match can survive incomplete archives, repeated content, uncertain camera timing, dubbed audio or analog transfer artifacts. A match may date a copy. Test a held-out segment and unrelated controls. Preserve the original material and verify conclusions with independent sources.
 
 Use trusted local cases, files you have permission to analyze and public or consented locations. Reports can contain filenames, GPS coordinates and derived images. Review them before sharing. Resource use scales with decoded duration and the reference search. Start with short continuous clips.
 

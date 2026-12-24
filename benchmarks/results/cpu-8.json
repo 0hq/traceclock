@@ -1,0 +1,29 @@
+{
+  "version": "0.2.0",
+  "platform": "Linux",
+  "arch": "x86_64",
+  "python": "3.12.3",
+  "numpy": "2.5.4",
+  "backend": {
+    "device": "cpu"
+  },
+  "scope": "ENF peak search, including transfers. Excludes grid I/O, extraction and validation.",
+  "source": {
+    "sha256": "95f04b44caa71c1080ade54140b76b1b6f2460540274ca233847eb9af0e2ac98",
+    "nominal_hz": 50
+  },
+  "samples_per_trace": 115,
+  "queries": 8,
+  "offsets_per_trace": 2678286,
+  "seconds": [
+    1.2385721490718424,
+    1.2444314489839599,
+    1.2534653339534998,
+    1.2466049230424687,
+    1.2498739720322192
+  ],
+  "median_s": 1.2466049230424687,
+  "offsets_per_s": 17187713.28746795,
+  "max_score_difference": 0.0,
+  "planted_peaks_recovered": 8
+}

@@ -56,11 +56,11 @@ Supply separate, independently timed sources with long overlap. The algorithm as
 
 `sync` searches for a shorter query wholly inside a reference. It decodes mono audio or reads a CSV with `seconds,value` or `timestamp,value`. The value column may also be named `frequency`. Absolute timestamps on the reference establish the clock. A seconds column can start after zero and is relative to the beginning of that recording.
 
-Use `rate_hz` (positive integer, default 8000 for media, 1 for CSV). Numeric samples must be finite and regularly spaced. For seismic channels, convert to a uniform sample rate and compatible physical units first. Inspect instrument response and propagation delay. For radio interference, supply corresponding measured traces or the same waveform in independent media.
+Use `rate_hz` (positive integer, default 8000 for media, 1 for CSV). Keep numeric samples regularly spaced. In waveform mode, a blank or NaN reference sample excludes every overlapping window. The selected query must be finite. For seismic channels, convert to a uniform sample rate and compatible physical units first. Inspect instrument response and propagation delay. For radio interference, supply corresponding measured traces or the same waveform in independent media.
 
 The default feature is normalized waveform correlation. `"feature": "onsets"` compares spectral changes across 12 bands at about 50 steps per second. It can help when mics sound different. Set `"drift_ppm": [-100, 0, 100]` to test constant clock-rate changes. A positive value stretches the query. No nonlinear speed correction is applied.
 
-Scores are absolute correlations. `polarity` reports sign. The default `min_score` is 0.65, and `min_margin` is 0.08 over the next peak at least `separation_s` away (default half a second or two sample periods, whichever is larger). The reported uncertainty is one sample period, not a confidence interval. `alignment.csv` shows up to 500 standardized samples with the query polarity corrected. `offsets.csv` includes the alternatives. Align intact sections separately for edited broadcasts.
+Scores are absolute correlations. `polarity` reports sign. The default `min_score` is 0.65, and `min_margin` is 0.08 over the next peak at least `separation_s` away (default half a second or two sample periods, whichever is larger). The reported uncertainty is one sample period, not a confidence interval. `alignment.csv` shows up to 500 standardized samples with the query polarity corrected. `offsets.csv` includes the alternatives. For edited broadcasts, [align intact sections separately](sync-performance.md) using `query_range_s`. The default `min_half_score` of 0.25 tests both halves of the alignment after polarity correction.
 
 ## Scheduled events
 

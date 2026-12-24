@@ -71,3 +71,20 @@ event,seconds,frequency
 5. A single pass at multiple proposed sites, or a competing fit within 0.05 at a different site or at least three seconds away, remains inconclusive. Times within three seconds at one site are grouped for display. These thresholds are heuristics. Scores do not give error radii, confidence intervals or probabilities. A single tested hypothesis can show consistency without measuring uniqueness.
 
 The numerical tests in [test_doppler.py](../tests/test_doppler.py) use idealized flight paths, including an independent flat-earth simulation, ambiguous locations, incorrect tracks, silence and noise. Field accuracy depends on recording conditions and the reference archive. Always check unrelated times and known-location recordings before drawing conclusions.
+
+## Coverage and performance
+
+Compare `details.start_count` (requested times) with `details.tested_start_count` (times for which at least one site had a continuous, distinct-flight assignment covering every observed event). The second count includes poor fits. A sparse archive can leave a single possible start even when the requested range spans hours. A match with that sole surviving start shows consistency with it, without establishing that the clock is right.
+
+Traceclock skips segments outside the arrival window, tests pitch curves in bounded batches, and performs one-to-one assignment only at covered starts. A two-event conflict can be solved exactly by checking which event loses less score when moved to its best available alternative. Larger conflicts use SciPy's assignment solver. Only the best five time-separated candidates per site enter the final merge. [Assignment tests](../tests/test_doppler_search.py) compare the solver with exhaustive enumeration for up to four events and exercise outages, noise and repeated trajectories.
+
+### Reproduce the CPU timing
+
+Run `python benchmarks/doppler.py --repeat 5` from the checkout. To compare versions, use the same benchmark script with each version installed in an otherwise identical environment. Each timing includes reading local CSVs, searching and writing the diagnostic files. Imports, fixture creation and a warm-up run are excluded. The [fixture](../benchmarks/doppler.py) uses two noisy synthetic pitch traces and four flight tracks at a single site.
+
+| Search | v0.1.0 median | Optimized median |
+| --- | ---: | ---: |
+| 21,601 whole-second starts over six hours with sparse tracks | 43.46 ms | 2.54 ms |
+| 20,001 starts over 100 seconds sampled every 5 ms | 196.68 ms | 107.28 ms |
+
+Measured on one Apple M5 Pro CPU using Python 3.12.16, NumPy 2.5.5 and SciPy 1.18.1. Both versions returned identical leading timestamps, flight assignments and scores for these examples. The timing varies by host. The 5 ms sampling interval is a stress test and implies no real-world timestamp accuracy.

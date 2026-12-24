@@ -1,0 +1,531 @@
+{
+  "version": "0.2.0",
+  "backend": {
+    "device": "cuda",
+    "torch_version": "2.15.0+cu132",
+    "name": "NVIDIA B300 SXM6 AC",
+    "cuda_version": "13.2",
+    "capability": [
+      10,
+      3
+    ]
+  },
+  "grid_sha256": "95f04b44caa71c1080ade54140b76b1b6f2460540274ca233847eb9af0e2ac98",
+  "queries": 32,
+  "exact_with_reference": 30,
+  "false_matches_without_reference_day": 0,
+  "observations": [
+    {
+      "first_day_omitted": false,
+      "start_row": 2160,
+      "accepted": "2020-03-01T00:36:00.000Z",
+      "correct": true,
+      "score": 0.991753,
+      "runner_up": 0.799603
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 3720,
+      "accepted": "2020-03-01T01:02:00.000Z",
+      "correct": true,
+      "score": 0.99268,
+      "runner_up": 0.781609
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 5520,
+      "accepted": "2020-03-01T01:32:00.000Z",
+      "correct": true,
+      "score": 0.994229,
+      "runner_up": 0.82492
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 6240,
+      "accepted": "2020-03-01T01:44:00.000Z",
+      "correct": true,
+      "score": 0.985241,
+      "runner_up": 0.760753
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 7440,
+      "accepted": "2020-03-01T02:04:00.000Z",
+      "correct": true,
+      "score": 0.989818,
+      "runner_up": 0.872993
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 9840,
+      "accepted": "2020-03-01T02:44:00.000Z",
+      "correct": true,
+      "score": 0.992616,
+      "runner_up": 0.880972
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 10080,
+      "accepted": "2020-03-01T02:48:00.000Z",
+      "correct": true,
+      "score": 0.986652,
+      "runner_up": 0.772774
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 10920,
+      "accepted": "2020-03-01T03:02:00.000Z",
+      "correct": true,
+      "score": 0.988925,
+      "runner_up": 0.8553
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 13800,
+      "accepted": "2020-03-01T03:50:00.000Z",
+      "correct": true,
+      "score": 0.971956,
+      "runner_up": 0.750151
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 14280,
+      "accepted": "2020-03-01T03:58:00.000Z",
+      "correct": true,
+      "score": 0.988345,
+      "runner_up": 0.858652
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 16080,
+      "accepted": "2020-03-01T04:28:00.000Z",
+      "correct": true,
+      "score": 0.977468,
+      "runner_up": 0.744864
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 22920,
+      "accepted": "2020-03-01T06:22:00.000Z",
+      "correct": true,
+      "score": 0.993006,
+      "runner_up": 0.880032
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 23040,
+      "accepted": "2020-03-01T06:24:00.000Z",
+      "correct": true,
+      "score": 0.976348,
+      "runner_up": 0.72837
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 23400,
+      "accepted": null,
+      "correct": false,
+      "score": 0.996621,
+      "runner_up": 0.935963
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 24480,
+      "accepted": null,
+      "correct": false,
+      "score": 0.995448,
+      "runner_up": 0.918588
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 26640,
+      "accepted": "2020-03-01T07:24:00.000Z",
+      "correct": true,
+      "score": 0.983204,
+      "runner_up": 0.79065
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 30720,
+      "accepted": "2020-03-01T08:32:00.000Z",
+      "correct": true,
+      "score": 0.987699,
+      "runner_up": 0.85981
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 31680,
+      "accepted": "2020-03-01T08:48:00.000Z",
+      "correct": true,
+      "score": 0.98499,
+      "runner_up": 0.811732
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 32280,
+      "accepted": "2020-03-01T08:58:00.000Z",
+      "correct": true,
+      "score": 0.994618,
+      "runner_up": 0.81712
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 35400,
+      "accepted": "2020-03-01T09:50:00.000Z",
+      "correct": true,
+      "score": 0.990597,
+      "runner_up": 0.850102
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 39720,
+      "accepted": "2020-03-01T11:02:00.000Z",
+      "correct": true,
+      "score": 0.994998,
+      "runner_up": 0.835975
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 44160,
+      "accepted": "2020-03-01T12:16:00.000Z",
+      "correct": true,
+      "score": 0.991583,
+      "runner_up": 0.82545
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 45720,
+      "accepted": "2020-03-01T12:42:00.000Z",
+      "correct": true,
+      "score": 0.994007,
+      "runner_up": 0.838308
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 47400,
+      "accepted": "2020-03-01T13:10:00.000Z",
+      "correct": true,
+      "score": 0.994258,
+      "runner_up": 0.824808
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 50040,
+      "accepted": "2020-03-01T13:54:00.000Z",
+      "correct": true,
+      "score": 0.99179,
+      "runner_up": 0.816849
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 52200,
+      "accepted": "2020-03-01T14:30:00.000Z",
+      "correct": true,
+      "score": 0.988622,
+      "runner_up": 0.778302
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 55320,
+      "accepted": "2020-03-01T15:22:00.000Z",
+      "correct": true,
+      "score": 0.992469,
+      "runner_up": 0.809966
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 76680,
+      "accepted": "2020-03-01T21:18:00.000Z",
+      "correct": true,
+      "score": 0.99321,
+      "runner_up": 0.869754
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 76920,
+      "accepted": "2020-03-01T21:22:00.000Z",
+      "correct": true,
+      "score": 0.99381,
+      "runner_up": 0.885345
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 78720,
+      "accepted": "2020-03-01T21:52:00.000Z",
+      "correct": true,
+      "score": 0.993391,
+      "runner_up": 0.880694
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 84960,
+      "accepted": "2020-03-01T23:36:00.000Z",
+      "correct": true,
+      "score": 0.993495,
+      "runner_up": 0.862271
+    },
+    {
+      "first_day_omitted": false,
+      "start_row": 85080,
+      "accepted": "2020-03-01T23:38:00.000Z",
+      "correct": true,
+      "score": 0.995793,
+      "runner_up": 0.831486
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 2160,
+      "accepted": null,
+      "correct": true,
+      "score": 0.799603,
+      "runner_up": 0.784749
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 3720,
+      "accepted": null,
+      "correct": true,
+      "score": 0.781609,
+      "runner_up": 0.773625
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 5520,
+      "accepted": null,
+      "correct": true,
+      "score": 0.82492,
+      "runner_up": 0.817688
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 6240,
+      "accepted": null,
+      "correct": true,
+      "score": 0.760753,
+      "runner_up": 0.747045
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 7440,
+      "accepted": null,
+      "correct": true,
+      "score": 0.872993,
+      "runner_up": 0.861995
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 9840,
+      "accepted": null,
+      "correct": true,
+      "score": 0.880972,
+      "runner_up": 0.843869
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 10080,
+      "accepted": null,
+      "correct": true,
+      "score": 0.768042,
+      "runner_up": 0.756754
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 10920,
+      "accepted": null,
+      "correct": true,
+      "score": 0.8553,
+      "runner_up": 0.854178
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 13800,
+      "accepted": null,
+      "correct": true,
+      "score": 0.750151,
+      "runner_up": 0.749487
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 14280,
+      "accepted": null,
+      "correct": true,
+      "score": 0.858652,
+      "runner_up": 0.858295
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 16080,
+      "accepted": null,
+      "correct": true,
+      "score": 0.744864,
+      "runner_up": 0.704769
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 22920,
+      "accepted": null,
+      "correct": true,
+      "score": 0.880032,
+      "runner_up": 0.8726
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 23040,
+      "accepted": null,
+      "correct": true,
+      "score": 0.72837,
+      "runner_up": 0.707843
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 23400,
+      "accepted": null,
+      "correct": true,
+      "score": 0.935963,
+      "runner_up": 0.924648
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 24480,
+      "accepted": null,
+      "correct": true,
+      "score": 0.918588,
+      "runner_up": 0.914368
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 26640,
+      "accepted": null,
+      "correct": true,
+      "score": 0.79065,
+      "runner_up": 0.785743
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 30720,
+      "accepted": null,
+      "correct": true,
+      "score": 0.85981,
+      "runner_up": 0.827719
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 31680,
+      "accepted": null,
+      "correct": true,
+      "score": 0.811732,
+      "runner_up": 0.804057
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 32280,
+      "accepted": null,
+      "correct": true,
+      "score": 0.81712,
+      "runner_up": 0.806149
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 35400,
+      "accepted": null,
+      "correct": true,
+      "score": 0.850102,
+      "runner_up": 0.81155
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 39720,
+      "accepted": null,
+      "correct": true,
+      "score": 0.835975,
+      "runner_up": 0.834974
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 44160,
+      "accepted": null,
+      "correct": true,
+      "score": 0.82545,
+      "runner_up": 0.825019
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 45720,
+      "accepted": null,
+      "correct": true,
+      "score": 0.838308,
+      "runner_up": 0.816482
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 47400,
+      "accepted": null,
+      "correct": true,
+      "score": 0.824808,
+      "runner_up": 0.818508
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 50040,
+      "accepted": null,
+      "correct": true,
+      "score": 0.816849,
+      "runner_up": 0.816201
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 52200,
+      "accepted": null,
+      "correct": true,
+      "score": 0.778302,
+      "runner_up": 0.774629
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 55320,
+      "accepted": null,
+      "correct": true,
+      "score": 0.809966,
+      "runner_up": 0.802077
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 76680,
+      "accepted": null,
+      "correct": true,
+      "score": 0.869754,
+      "runner_up": 0.844771
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 76920,
+      "accepted": null,
+      "correct": true,
+      "score": 0.885345,
+      "runner_up": 0.877316
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 78720,
+      "accepted": null,
+      "correct": true,
+      "score": 0.880694,
+      "runner_up": 0.845575
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 84960,
+      "accepted": null,
+      "correct": true,
+      "score": 0.862271,
+      "runner_up": 0.856383
+    },
+    {
+      "first_day_omitted": true,
+      "start_row": 85080,
+      "accepted": null,
+      "correct": true,
+      "score": 0.831486,
+      "runner_up": 0.802132
+    }
+  ]
+}

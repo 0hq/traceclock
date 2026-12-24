@@ -22,7 +22,34 @@ def parser():
     scan.add_argument("media", type=Path)
     scan.add_argument("-o", "--output", type=Path, required=True)
     scan.add_argument("--nominal", type=int, choices=[50, 60])
-    scan.add_argument("--grid", type=Path, help="one-second ENF reference CSV")
+    scan.add_argument("--grid", type=Path, help="one-second ENF CSV or compiled .npy")
+    scan.add_argument(
+        "--device", default="cpu", help="ENF search backend: cpu, torch-cpu or cuda[:index]"
+    )
+    compile_cmd = actions.add_parser(
+        "compile-grid", help="compile ordered reference intervals for memory-mapped reuse"
+    )
+    compile_cmd.add_argument("paths", type=Path, nargs="+")
+    compile_cmd.add_argument("--nominal", type=int, choices=[50, 60], required=True)
+    compile_cmd.add_argument("-o", "--output", type=Path, required=True)
+    batch = actions.add_parser(
+        "match-grid", help="search multiple exported ENF traces against one archive"
+    )
+    batch.add_argument("paths", type=Path, nargs="+")
+    batch.add_argument("-o", "--output", type=Path, required=True)
+    bench = actions.add_parser("benchmark", help="check planted peaks and time the ENF backend")
+    for cmd in (batch, bench):
+        cmd.add_argument("--grid", type=Path, required=cmd is batch)
+        cmd.add_argument("--nominal", type=int, choices=[50, 60], default=50, required=cmd is batch)
+        cmd.add_argument("--device", default="cpu", help="cpu, torch-cpu or cuda[:index]")
+    bench.add_argument(
+        "--require-b300", action="store_true", help="fail unless running on NVIDIA B300"
+    )
+    bench.add_argument("--queries", type=int, default=8)
+    bench.add_argument("--width", type=int, default=115)
+    bench.add_argument("--repeats", type=int, default=3)
+    bench.add_argument("-o", "--output", type=Path)
+
     scan.add_argument("--gallery", type=Path, help="directory of reference photos")
     scan.add_argument(
         "--reference-audio", type=Path, help="longer recording containing the same sound"
@@ -53,6 +80,22 @@ def parser():
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.action == "benchmark":
+            from .bench import run
+
+            return run(args)
+        if args.action == "compile-grid":
+            from .grid import compile_grid
+
+            count = compile_grid(args.paths, args.nominal, args.output)
+            print(f"{count:,} validated observations saved to {args.output}")
+            return 0
+        if args.action == "match-grid":
+            from .grid import match
+
+            count = match(args.paths, args.grid, args.nominal, args.device, args.output)
+            print(f"{count} of {len(args.paths)} traces matched. See {args.output}")
+            return 0
         if args.action == "fetch":
             from .fetch import fetch
             from .runner import digest
