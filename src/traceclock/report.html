@@ -38,6 +38,12 @@ meter::-webkit-meter-optimum-value{background:var(--mint)}
 summary{font-weight:500;cursor:pointer;font-size:14px;color:var(--mint)}pre{white-space:pre-wrap;background:#f6f8f6;padding:14px;max-height:330px;overflow:auto}
 .assets{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;align-items:end}.assets a{display:grid;gap:8px;color:var(--mint);font-size:14px}
 .assets img{max-width:175px;max-height:125px;object-fit:contain}
+.notice{border-left:3px solid var(--warn);background:#fff3df;margin:16px 0;padding:12px 18px}
+.proof{margin:14px 0;max-height:590px;overflow:auto}.proof>div{display:grid;grid-template-columns:42px 36% 1fr 56px;gap:12px;align-items:center;border-bottom:1px solid var(--rule);padding:9px 0}
+.proof-title{position:sticky;top:0;background:white;font-weight:600}.proof b{overflow-wrap:anywhere;font-weight:550}.proof em{color:var(--warn)}.proof img{display:block;max-height:56px;max-width:100%}.proof span{font:13px ui-monospace,monospace;color:var(--muted)}
+.proof a:hover img{outline:2px solid var(--mint)}header .manifest{margin-left:0}pre{overflow-wrap:anywhere}
+@media(max-width:650px){.proof>div.proof-title{display:none}.proof>div{grid-template-columns:34px 1fr 48px;gap:6px}.proof a{grid-column:2/-1}.proof-title{position:sticky;top:0;background:white;font-weight:600}.proof b{grid-column:2}header .manifest{display:none}.top small,.summary,.clocks h2{overflow-wrap:anywhere}}
+@media print{.proof{max-height:none;overflow:visible}.proof>div{break-inside:avoid}}
 footer{padding:24px 0 60px;font-size:14px;color:var(--muted)}
 @media(max-width:650px){article,.clocks{padding:15px}.filter h2{width:100%}.case{margin:26px 0}.top small{width:100%}header small{display:none}}
 @media print{.filter button,header a{display:none}article[hidden]{display:block}article{break-inside:avoid}.scroll{overflow:visible}td,th{font-size:9px}}
@@ -45,7 +51,7 @@ footer{padding:24px 0 60px;font-size:14px;color:var(--muted)}
 </head>
 <body><header><div>
 <svg viewBox="0 0 44 38" fill="none" stroke="#82e8ca" stroke-width="3" aria-hidden="true"><path d="M1 19h8l5-12 6 25 6-30 6 23 4-6h7"/></svg>
-<b>Traceclock</b><small style="color:#a3bfbd">/ v{version}</small><a href="report.json">Evidence JSON ↗</a></div></header>
+<b>Traceclock</b><small style="color:#a3bfbd">/ v{version}</small><a href="report.json">Evidence JSON ↗</a><a class="manifest" href="manifest.json">Manifest ↗</a></div></header>
 <main>{body}
 <footer>Scores describe fit within a method. They are not probabilities. Agreement depends on the supplied clock groups and time tolerance. Keep the source files and review each method's assumptions before drawing conclusions.</footer>
 </main><script>

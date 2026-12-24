@@ -65,3 +65,9 @@ Scores are absolute correlations. `polarity` reports sign. The default `min_scor
 ## Scheduled events
 
 Use a CSV of `seconds,label` as input and a `timestamp,label` schedule as `options.reference`. Labels are case-sensitive. Use manual observations or the [cue spotter](cues.md). Each compatible pair seeds a possible start. Observations are then aligned in time order to nearby unused schedule entries of that label. Residuals within `tolerance_s` (default 3) receive Gaussian weights. The sum divided by the total number observed gives the score. At least three events, 0.75 total score and a margin above 0.1 against distinct starts are required. Dense or periodic schedules can have many viable alignments.
+
+## Review and verification
+
+Use [preflight](preflight.md) to check configuration before media decoding. With `traceclock run case.json -o review --strict`, validation is automatic. Step outputs are staged and published only when the step completes successfully. The manifest covers the complete report directory. See [how to verify the result](integrity.md).
+
+The clock summary merges groups sharing a byte-identical reference, including transitive dependencies through an anchor. Single-offset comparisons and self-alignment may establish consistency but do not count as independent clocks. Register different encodes of a shared recording in the same group yourself. The [validation plan](validation.md) describes further limitations.

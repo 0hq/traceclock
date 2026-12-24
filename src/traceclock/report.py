@@ -24,7 +24,7 @@ def table(records):
     keys = list(dict.fromkeys(k for r in records for k in r))
 
     def cell(k, c):
-        if k == "score":
+        if k == "score" and isinstance(c, (float, int)) and 0 <= c <= 1:
             return f'<td>{c:.3f}<meter min="0" max="1" value="{c:.6f}"></meter></td>'
         return "<td>" + e(round(c, 6) if isinstance(c, float) else c) + "</td>"
 
@@ -91,6 +91,10 @@ def render(report, root):
         '<section class="case"><span class="label">Case report &nbsp; / &nbsp; UTC</span>',
         f'<h1>{e(report["title"])}</h1><p class="notes">{e(case.get("notes", ""))}</p></section>',
     ]
+    if not report["timeline"]:
+        parts.append(
+            '<p class="notice">No independent UTC start was established. Review individual findings below.</p>'
+        )
     for timeline in report["timeline"]:
         state = timeline["state"]
         unit = "group" if timeline["groups"] == 1 else "groups"
@@ -120,13 +124,44 @@ def render(report, root):
         )
         parts.append(f'<p class="summary">{e(r["summary"])}</p>')
         parts.append(chart(root / ident, r["artifacts"]))
-        if r["candidates"]:
+        gate = r["details"].get("control_gate")
+        if gate:
+            parts.append(
+                f'<p class="notice">Negative controls &nbsp; · &nbsp; {gate["at_least_as_strong"]} of {gate["control_count"]} were as strong or stronger. Adjusted tail fraction {gate["tail_fraction"]:.4f}, limit {gate["maximum"]:.4f}.</p>'
+            )
+        if r["method"] == "ocr" and "ocr.json" in r["artifacts"]:
+            rows = json.loads((root / ident / "ocr.json").read_text(encoding="utf-8"))
+            parts.append('<div class="proof">')
+            if rows:
+                parts.append(
+                    '<div class="proof-title"><span>ID</span><span>Source crop</span><span>Suggested text</span><span>Score</span></div>'
+                )
+            for row in rows:
+                crop = ident + "/" + quote(row["crop"])
+                if row["suggestion"]:
+                    suggestion = e(row["suggestion"])
+                else:
+                    reason = "low score"
+                    if row["crop_checks"]:
+                        reason = (
+                            "crop disagreement"
+                            if any(not c["agrees"] for c in row["crop_checks"])
+                            else "unstable score"
+                        )
+                    suggestion = f"<em>Withheld · {reason}</em>"
+                parts.append(
+                    f'<div><span>#{int(row["region"]):02}</span><a href="{crop}"><img loading="lazy" alt="Review region {row["region"]}" src="{crop}"></a><b>{suggestion}</b><span>{row["recognition_score"]:.3f}</span></div>'
+                )
+            parts.append("</div>")
+        elif r["candidates"]:
             if status == "inconclusive":
                 parts.append('<p class="warn">Rejected diagnostic peaks appear below.</p>')
             parts.append(table(r["candidates"]))
         if r["artifacts"]:
             parts.append('<div class="assets">')
             for filename in r["artifacts"]:
+                if r["method"] == "ocr" and filename.startswith("crop-"):
+                    continue
                 url = ident + "/" + quote(filename)
                 preview = (
                     f'<img src="{url}" loading="lazy" alt="{e(filename)}">'

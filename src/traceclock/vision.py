@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import json
 from pathlib import Path
 
 import cv2 as cv
@@ -71,7 +72,9 @@ def _photos(path, options):
         raise ValueError("Use zero-based nonnegative integer frame numbers")
     if indices != sorted(set(indices)):
         raise ValueError("Use increasing, unique frame numbers")
-    video = cv.VideoCapture(str(path), cv.CAP_FFMPEG)
+    from .media import video_file
+
+    video = cv.VideoCapture(str(video_file(path)), cv.CAP_FFMPEG)
     try:
         n = -1
         for target in indices:
@@ -263,6 +266,8 @@ def _locations(directory):
             lat, lon = float(row["lat"]), float(row["lon"])
             if not (-90 <= lat <= 90 and -180 <= lon <= 180):
                 raise ValueError("Invalid coordinates in locations.csv")
+            if not row["filename"] or row["filename"] in result:
+                raise ValueError("Missing or duplicate filename in locations.csv")
             result[row["filename"]] = {"lat": lat, "lon": lon}
     return result
 
@@ -272,12 +277,36 @@ def _landmark(path, options, out):
     features = _features(query)
     refs = _files(options)
     coords = _locations(refs[0].parent)
+    gallery = [p for p in refs if not p.samefile(path)]
+    retriever = options.get("retriever", "dinov2" if "model_dir" in options else "sift")
+    details = {"gallery_size": len(refs), "retriever": retriever}
+    retrieval = {}
+    if retriever == "dinov2":
+        from .landmark_model import rank
+
+        limit = options.get("top_k")
+        if limit is not None and (type(limit) is not int or limit < 2):
+            raise ValueError("top_k must be at least 2 to check competing reference images")
+        ranking, provenance = rank(query, gallery, options)
+        details.update(provenance)
+        gallery = [p for p, _ in ranking[:limit]]
+        retrieval = {
+            p: {
+                "reference": p.name,
+                "rank": i,
+                "cosine": score,
+                "geometry": "rejected" if i <= len(gallery) else "unchecked",
+            }
+            for i, (p, score) in enumerate(ranking, 1)
+        }
+    elif retriever != "sift" or any(k in options for k in ("model_dir", "top_k", "batch_size")):
+        raise ValueError("Use retriever sift alone or dinov2 with a local model_dir")
+    partial = len(retrieval) > len(gallery)
+    details.update(geometry_checked=len(gallery), partial_gallery=partial)
     candidates = []
     winner = None
     best = -1
-    for ref in refs:
-        if ref.resolve() == path.resolve():
-            continue
+    for ref in gallery:
         image = _read(ref)
         H, a, b = _geometry(features, _features(image))
         if H is None or len(a) < 12:
@@ -297,6 +326,11 @@ def _landmark(path, options, out):
                 **coords.get(ref.name, {}),
             }
         )
+        if retrieval:
+            retrieval[ref].update(geometry="candidate", inliers=len(a), geometric_score=score)
+            candidates[-1].update(
+                retrieval_rank=retrieval[ref]["rank"], cosine=retrieval[ref]["cosine"]
+            )
         if score > best:
             best = score
             winner = (image, a, b)
@@ -305,6 +339,18 @@ def _landmark(path, options, out):
         "A shared sign or repeated facade can match in different places. Coordinates refer to the reference."
     ]
     files = []
+    if retriever == "dinov2":
+        (out / "retrieval.json").write_text(
+            json.dumps(list(retrieval.values()), indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        )
+        files.append("retrieval.json")
+        warnings.append(
+            "Embedding similarity orders the gallery. Only geometry contributes to the score."
+        )
+    if partial:
+        warnings.append(
+            "Unchecked references could hide competing matches. Remove top_k to adjudicate."
+        )
     if winner is not None:
         image, a, b = winner
         panels = []
@@ -322,16 +368,22 @@ def _landmark(path, options, out):
                 overlay, tuple(p), tuple(q + [panels[0].shape[1], 0]), (80, 255, 255), 1, cv.LINE_AA
             )
         files.append(_write(out, "correspondences.png", overlay))
-    strong = best >= 0.5 and (len(candidates) == 1 or best - candidates[1]["score"] >= 0.08)
+    strong = (
+        not partial
+        and best >= 0.5
+        and (len(candidates) == 1 or best - candidates[1]["score"] >= 0.08)
+    )
     summary = (
         f"Shared visual landmarks with {candidates[0]['reference']}."
         if strong
         else "No unambiguous visual match."
     )
+    if partial:
+        summary = "Partial gallery search. Inspect leads and rerun with the full gallery."
     return _result(
         "match" if strong else "inconclusive",
         summary,
-        {"gallery_size": len(refs)},
+        details,
         files,
         warnings,
         candidates[:10],
@@ -357,7 +409,9 @@ def _motion(path, options, out):
     t0 = parse_time(options["start"]) if "start" in options else None
     if start < 0 or not 2 <= limit <= 100000:
         raise ValueError("Use nonnegative first_frame and 2–100000 max_frames")
-    video = cv.VideoCapture(str(path), cv.CAP_FFMPEG)
+    from .media import video_file
+
+    video = cv.VideoCapture(str(video_file(path)), cv.CAP_FFMPEG)
     stabilize = "stabilize_px" in options
     warnings = ["Assumes constant frame rate. Check the tracked point on the source."]
     if stabilize:

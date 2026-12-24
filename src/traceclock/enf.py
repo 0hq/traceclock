@@ -8,7 +8,7 @@ import numpy as np
 
 from .core import iso, parse_time
 from .enf_io import reference as _reference
-from .media import audio
+from .media import audio, video_file
 from .search import check_device
 from .search import scores as _scores
 from .search import search as _search
@@ -19,10 +19,8 @@ MIN_PAIRS = 50
 
 
 def _video(path, opts):
-    file = Path(path).resolve(strict=True)
-    if not file.is_file():
-        raise ValueError("Expected a local video file")
-    capture = cv2.VideoCapture(str(file))
+    file = video_file(path)
+    capture = cv2.VideoCapture(str(file), cv2.CAP_FFMPEG)
     try:
         fps = float(capture.get(cv2.CAP_PROP_FPS))
         if not capture.isOpened() or not 8 <= fps <= 1000:
@@ -82,6 +80,8 @@ def run(path: Path, options: dict, out: Path) -> dict:
     device = options.get("device", "cpu")
     if device != "cpu" and not options.get("reference"):
         raise ValueError("Accelerated ENF search requires a reference grid")
+    if options.get("calibration") and not options.get("reference"):
+        raise ValueError("Calibration requires a reference grid")
     backend = check_device(device)
     details = {"backend": backend, "mode": mode, "nominal_hz": nominal, "window_s": WINDOW}
     warnings = ["A matching periodic tone may come from playback or later copying."]
@@ -156,7 +156,12 @@ def run(path: Path, options: dict, out: Path) -> dict:
 
     segments = _reference(options["reference"], nominal)
     best, tested = _search(segments, centers, freq, device)
-    ref = assess(result, segments, centers, freq, best, tested)
+    calibration = None
+    if options.get("calibration"):
+        from .calibration import read
+
+        calibration = read(options["calibration"], options["reference"], nominal)
+    ref = assess(result, segments, centers, freq, best, tested, calibration)
     if ref is not None:
         with (out / "enf-match.csv").open("w", encoding="utf-8", newline="") as stream:
             writer = csv.writer(stream)
@@ -174,7 +179,7 @@ def run(path: Path, options: dict, out: Path) -> dict:
     return result
 
 
-def assess(result, segments, centers, freq, best, tested):
+def assess(result, segments, centers, freq, best, tested, calibration=None):
     """Share thresholds and half-window checks between scan and batch searches."""
     details = result["details"]
     warnings = result["warnings"]
@@ -183,12 +188,22 @@ def assess(result, segments, centers, freq, best, tested):
         best_score=round(best[0][0], 6) if best else None,
         runner_up_score=round(best[1][0], 6) if len(best) > 1 else None,
     )
+    passed = True
+    if calibration is not None:
+        from .calibration import apply_gate, statistic
+
+        passed = apply_gate(calibration, statistic(best), len(freq), tested, details, 0.01)
+        warnings.append(
+            "The control tail fraction is an empirical diagnostic, not a probability that a date is correct."
+        )
     if tested == 0:
         result["summary"] = "Reference contains no continuous window spanning this trace"
     elif not best or best[0][0] < 0.82:
         result["summary"] = "Reference correlation too weak"
     elif len(best) > 1 and best[0][0] - best[1][0] < 0.08:
         result["summary"] = "Ambiguous reference peaks"
+    elif not passed:
+        result["summary"] = "Candidate failed the archive-specific negative controls"
     else:
         r, stamp = best[0]
         first = stamp + centers[0]
@@ -215,5 +230,9 @@ def assess(result, segments, centers, freq, best, tested):
         warnings.append(
             "Correlation and window width are heuristics. Verify on independent material."
         )
+        if tested == 1:
+            warnings.append(
+                "Only one offset was possible. This is a consistency check and cannot independently establish the time."
+            )
         return ref
     return None

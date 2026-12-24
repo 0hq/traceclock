@@ -1,0 +1,47 @@
+{
+  "backend": {
+    "device": "torch-cpu",
+    "torch_version": "2.16.0"
+  },
+  "traces_per_condition": 128,
+  "profile_sha256": "e73c2283e9471587d9225b082fb243abe6ebd00d94c9e26fcfa6fb6fb5feb3d9",
+  "held_out_sha256": "2e0a35d9778059ef8d686925bfdcca3713027bbdb4f833a1a091aaf38f0970f4",
+  "target_sha256": "95f04b44caa71c1080ade54140b76b1b6f2460540274ca233847eb9af0e2ac98",
+  "control_sha256": "4fdbce0ee1fe78f84b32b7285a2492ccc6339a12b6724c7408e4debbf8f0747e",
+  "results": {
+    "in_0.0015": {
+      "baseline": {
+        "correct": 117,
+        "abstained": 11
+      },
+      "gated": {
+        "correct": 115,
+        "abstained": 13
+      }
+    },
+    "in_0.008": {
+      "baseline": {
+        "abstained": 128
+      },
+      "gated": {
+        "abstained": 128
+      }
+    },
+    "out_0.0015": {
+      "baseline": {
+        "abstained": 128
+      },
+      "gated": {
+        "abstained": 128
+      }
+    },
+    "out_0.008": {
+      "baseline": {
+        "abstained": 128
+      },
+      "gated": {
+        "abstained": 128
+      }
+    }
+  }
+}

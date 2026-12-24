@@ -20,7 +20,8 @@ def parse_time(value):
 
 def iso(seconds):
     dt = datetime.fromtimestamp(float(seconds), timezone.utc)
-    return dt.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    precision = "microseconds" if dt.microsecond % 1000 else "milliseconds"
+    return dt.isoformat(timespec=precision).replace("+00:00", "Z")
 
 
 def site(lat, lon):

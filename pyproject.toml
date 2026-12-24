@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "traceclock"
-version = "0.2.0"
+version = "0.3.0"
 description = "Offline, reproducible time and location evidence from archival audio, video and photographs"
 readme = "README.md"
 license = "MIT"
@@ -26,6 +26,9 @@ traceclock = "traceclock.cli:main"
 
 [project.optional-dependencies]
 torch = ["torch>=2.7"]
+landmark = ["torch>=2.7", "transformers>=4.57.1,<5", "safetensors>=0.5"]
+sounds = ["torch>=2.7", "transformers>=4.57.1,<5", "safetensors>=0.5"]
+ocr = ["onnxruntime>=1.20,<2", "PyYAML>=6"]
 dev = ["pytest>=8", "ruff>=0.11", "build>=1.2"]
 
 [tool.pytest.ini_options]

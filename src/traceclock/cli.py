@@ -50,6 +50,55 @@ def parser():
     bench.add_argument("--repeats", type=int, default=3)
     bench.add_argument("-o", "--output", type=Path)
 
+    for cmd in (run, scan):
+        cmd.add_argument(
+            "--strict",
+            action="store_true",
+            help="exit 3 on unresolved evidence or conflicting clocks",
+        )
+    for cmd in (batch, scan):
+        cmd.add_argument("--calibration", type=Path, help="archive-specific negative controls")
+    scan.add_argument("--landmark-model", type=Path, help="local verified DINOv2 directory")
+    scan.add_argument("--ocr-model", type=Path, help="local verified PP-OCRv5 directory")
+    scan.add_argument("--sounds-model", type=Path, help="local verified AudioSet AST directory")
+    scan.add_argument(
+        "--model-device", default="cpu", help="landmark and sound inference on cpu or cuda[:index]"
+    )
+    scan.add_argument(
+        "--aircraft", action="store_true", help="use the aircraft sound review preset"
+    )
+    validate = actions.add_parser(
+        "validate", help="check case settings, references and pinned model directories"
+    )
+    validate.add_argument("case", type=Path)
+    verify = actions.add_parser(
+        "verify", help="check all report files and optionally original evidence"
+    )
+    verify.add_argument("report", type=Path)
+    verify.add_argument(
+        "--case", type=Path, help="trusted original case, for checking source files"
+    )
+    verify.add_argument("--expected", help="independent SHA-256 of manifest.json")
+    from .models import MODELS
+
+    models = actions.add_parser("models", help="manage pinned model files").add_subparsers(
+        dest="operation", required=True
+    )
+    models.add_parser("list")
+    fetch_model = models.add_parser("fetch")
+    fetch_model.add_argument("name", choices=MODELS)
+    fetch_model.add_argument("-o", "--output", type=Path, required=True)
+    check = models.add_parser("verify")
+    check.add_argument("name", choices=MODELS)
+    check.add_argument("output", type=Path)
+    cfg = actions.add_parser("calibrate-grid", help="measure peaks from an unrelated grid period")
+    cfg.add_argument("--grid", type=Path, required=True)
+    cfg.add_argument("--controls", type=Path, required=True)
+    cfg.add_argument("--nominal", type=int, choices=(50, 60), required=True)
+    cfg.add_argument("--count", type=int, default=256)
+    cfg.add_argument("--width", type=int, default=115)
+    cfg.add_argument("--device", default="cpu")
+    cfg.add_argument("-o", "--output", type=Path, required=True)
     scan.add_argument("--gallery", type=Path, help="directory of reference photos")
     scan.add_argument(
         "--reference-audio", type=Path, help="longer recording containing the same sound"
@@ -80,6 +129,49 @@ def parser():
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.action == "validate":
+            from .preflight import validate
+
+            issues = validate(args.case)
+            if issues:
+                for problem in issues:
+                    print(problem, file=sys.stderr)
+                return 2
+            print("Preflight passed. Media content and hardware have not been tested.")
+            return 0
+        if args.action == "verify":
+            from .integrity import verify
+
+            print("Verified manifest SHA-256", verify(args.report, args.case, args.expected))
+            return 0
+        if args.action == "models":
+            from .models import MODELS, install, verify
+
+            if args.operation == "list":
+                for name, assets in MODELS.items():
+                    print(name, sum(a.size for a in assets.values()), "bytes")
+                    for asset in assets.values():
+                        print(" ", asset.sha256, asset.url)
+                return 0
+            if args.operation == "fetch":
+                install(args.name, args.output)
+            verify(args.name, args.output)
+            print(f"Verified {args.name} in {args.output}")
+            return 0
+        if args.action == "calibrate-grid":
+            import json
+
+            from .calibration import build
+
+            if args.output.exists():
+                raise ValueError("Choose a new calibration file")
+            cfg = build(
+                args.grid, args.controls, args.nominal, args.width, args.count, device=args.device
+            )
+            with args.output.open("x", encoding="utf-8") as f:
+                json.dump(cfg, f, indent=2, allow_nan=False)
+            print(f"{cfg['count']} control peaks saved to {args.output}")
+            return 0
         if args.action == "benchmark":
             from .bench import run
 
@@ -93,7 +185,9 @@ def main(argv=None):
         if args.action == "match-grid":
             from .grid import match
 
-            count = match(args.paths, args.grid, args.nominal, args.device, args.output)
+            count = match(
+                args.paths, args.grid, args.nominal, args.device, args.output, args.calibration
+            )
             print(f"{count} of {len(args.paths)} traces matched. See {args.output}")
             return 0
         if args.action == "fetch":
@@ -121,11 +215,27 @@ def main(argv=None):
         else:
             src = args.case
             output = args.output
+        if getattr(args, "strict", False):
+            from .preflight import validate
+
+            issues = validate(src)
+            if issues:
+                raise ValueError("Preflight failed. " + " | ".join(issues))
         report = run_case(src, output)
         for row in report["results"]:
             print(f"{row['id']:<24} {row['status']:<13} {row['summary']}")
         print((output / "index.html").resolve())
-        return int(any(r["status"] == "error" for r in report["results"]))
-    except (ValueError, TypeError, KeyError, OSError, RuntimeError) as e:
+        from .runner import digest
+
+        print("Manifest SHA-256", digest(output / "manifest.json"))
+        if any(r["status"] == "error" for r in report["results"]):
+            return 1
+        if getattr(args, "strict", False) and (
+            any(r["status"] == "inconclusive" for r in report["results"])
+            or any(t["state"] == "conflict" for t in report["timeline"])
+        ):
+            return 3
+        return 0
+    except (ValueError, TypeError, KeyError, OSError, RuntimeError, OverflowError) as e:
         print(f"traceclock: {e}", file=sys.stderr)
         return 2

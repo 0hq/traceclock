@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 import cv2 as cv
 import numpy as np
 
 
-def generate(folder: Path):
+def generate(folder: Path, models: Path | None = None):
     rng = np.random.default_rng(442)
     folder.mkdir(parents=True, exist_ok=False)
     (folder / "gallery").mkdir()
@@ -95,6 +96,17 @@ def generate(folder: Path):
         shot = rng.uniform(112, 191) * response + rng.normal(0, 1.7, response.shape)
         save(f"flats/plate-{i}.png" if i else "query.png", shot)
     add("sensor", "query.png", reference="flats")
+    if models:
+        analyses[1]["options"]["model_dir"] = os.path.relpath(models / "landmark", folder)
+        analyses.insert(
+            1,
+            {
+                "id": "read-page",
+                "method": "ocr",
+                "input": "@document-1/median.png",
+                "options": {"model_dir": os.path.relpath(models / "ocr", folder)},
+            },
+        )
     case = {"title": "Synthetic visual controls", "analyses": analyses}
     (folder / "case.json").write_text(json.dumps(case, indent=2) + "\n", encoding="utf-8")
 
@@ -102,4 +114,8 @@ def generate(folder: Path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path, help="New folder for generated inputs")
-    generate(parser.parse_args().folder)
+    parser.add_argument(
+        "--models", type=Path, help="Parent of verified landmark and ocr directories"
+    )
+    args = parser.parse_args()
+    generate(args.folder, args.models)

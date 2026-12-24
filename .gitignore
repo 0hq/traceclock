@@ -12,3 +12,8 @@ reports/
 data/
 
 examples/weather.csv
+
+# Keep optional checkpoints outside source archives.
+/models/
+*.safetensors
+*.onnx

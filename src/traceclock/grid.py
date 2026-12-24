@@ -27,7 +27,7 @@ def compile_grid(paths, nominal, destination):
     return len(data)
 
 
-def match(paths, grid, nominal, device, destination):
+def match(paths, grid, nominal, device, destination, calibration=None):
     """Batch per-second ENF exports by duration. Each trace must have a seconds column."""
     from .enf import MIN_PAIRS, assess
 
@@ -35,6 +35,10 @@ def match(paths, grid, nominal, device, destination):
         raise ValueError(f"Refusing to replace {destination}")
     check_device(device)
     segments = reference(grid, nominal)
+    if calibration:
+        from .calibration import read
+
+        calibration = read(calibration, grid, nominal)
     groups = defaultdict(list)
     records = []
     for i, p in enumerate(paths):
@@ -61,8 +65,11 @@ def match(paths, grid, nominal, device, destination):
         ranked, n = search_many(segments, np.arange(size), [x[2] for x in group], device)
         for (i, t, y), peaks in zip(group, ranked):
             corrected = [(score, stamp - t[0]) for score, stamp in peaks]
-            assess(records[i], segments, t, y, corrected, n)
+            assess(records[i], segments, t, y, corrected, n, calibration)
     fields = ["file", "status", "time", "score", "runner_up_score", "windows", "summary"]
+
+    if calibration:
+        fields.extend(["control_tail_fraction", "control_count"])
 
     def record(p, res):
         detail = res["details"]
@@ -75,7 +82,11 @@ def match(paths, grid, nominal, device, destination):
             detail.get("runner_up_score"),
             detail.get("searched_windows", 0),
             res["summary"],
-        ]
+        ] + (
+            [detail.get("control_gate", {}).get(k) for k in ("tail_fraction", "control_count")]
+            if calibration
+            else []
+        )
 
     with destination.open("x", encoding="utf-8", newline="") as f:
         import csv
