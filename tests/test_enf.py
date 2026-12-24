@@ -150,3 +150,76 @@ def test_correlation_missing_values():
     result = enf._scores(ref, query)
     assert result.argmax() == 183
     assert result.max() == pytest.approx(1)
+
+
+@pytest.mark.parametrize("nominal", [50, 60])
+def test_six_harmonic_high_carriers(tmp_path, monkeypatch, nominal):
+    from traceclock import harmonics
+
+    values = grid(nominal)
+    samples = tone(values, 4) + tone(values, 6)
+    monkeypatch.setattr(enf, "audio", lambda path, rate: samples)
+    monkeypatch.setattr(harmonics, "_BLOCK", 38)
+    options = dict(nominal=nominal, reference=reference(tmp_path, values), harmonic_bank=True)
+    result = enf.run(None, options, tmp_path)
+    verify_start(result)
+    info = result["details"]
+    assert info["harmonics"] == list(range(1, 7))
+    assert info["harmonic"] == "bank"
+    assert result["candidates"][0]["uncertainty_s"] == 5
+    assert info["valid_samples"] == info["total_samples"] == LENGTH - 5
+    assert info["step_hz"] == 0.002
+    assert len((tmp_path / "enf.csv").read_text().splitlines()) == LENGTH - 4
+
+
+def test_bank_does_not_impute_silence():
+    from traceclock.harmonics import track_bank
+
+    samples = tone(grid(), 4)
+    samples[35 * 2000 : 55 * 2000] = 0
+    centers, y, levels = track_bank(samples, 50)
+    inside = (centers >= 38) & (centers <= 52)
+    assert len(y) == len(levels) and np.isnan(y[inside]).all()
+    assert np.isfinite(y[centers < 30]).all()
+    assert all(not len(a) for a in track_bank(samples[:1000], 50))
+
+
+@pytest.mark.parametrize("wrong", [{"mode": "video"}, {"harmonic": 4}, {"harmonic_bank": "yes"}])
+def test_bank_requires_auto_audio(tmp_path, wrong):
+    with pytest.raises(ValueError, match="harmonic_bank"):
+        enf.run(None, {"harmonic_bank": True, **wrong}, tmp_path)
+
+
+def test_bank_abstains_on_stationary_and_unrelated(tmp_path, monkeypatch):
+    reference_file = reference(tmp_path, grid())
+    for samples in [tone(np.full(1500, 50.0), 6), tone(grid(seed=777), 4), np.zeros(2000 * LENGTH)]:
+        monkeypatch.setattr(enf, "audio", lambda path, rate: samples)
+        result = enf.run(None, dict(reference=reference_file, harmonic_bank=True), tmp_path)
+        assert result["status"] == "inconclusive" and not result["candidates"]
+
+
+def test_grid_veto_two_extreme_samples():
+    from traceclock.search import search
+
+    rng = np.random.default_rng(555)
+    x = rng.normal(50, 0.003, 115)
+    y = x.copy()
+    y[:57] = rng.normal(50, 0.003, 57)
+    x[:2] = [49.57, 49.56]
+    y[:2] = [49.88, 49.89]
+    y[20:24] = np.nan
+    segment = np.column_stack([np.arange(len(x)) + BASE, x])
+    t = np.arange(3, 118)
+    peaks, n = search([segment], t, y)
+    rec = dict(status="inconclusive", details={}, warnings=[], candidates=[])
+    assert peaks[0][0] > 0.95
+    assert enf.assess(rec, [segment], t, y, peaks, n) is None
+    assert min(rec["details"]["half_correlations"]) > 0.90
+    assert rec["details"]["robust_half_correlations"][0] < 0.55
+    assert rec["status"] == "inconclusive" and "extreme" in rec["summary"]
+    assert not rec["candidates"]
+
+
+def test_robust_check_needs_paired_observations():
+    q = np.full(115, np.nan)
+    assert enf.robust_halves(np.zeros((115, 2)), q) == [0, 0]

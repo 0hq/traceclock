@@ -58,6 +58,25 @@ def parser():
         )
     for cmd in (batch, scan):
         cmd.add_argument("--calibration", type=Path, help="archive-specific negative controls")
+        cmd.add_argument(
+            "--review-noisy",
+            action="store_true",
+            help="recheck inconclusive ENF traces for review only, requires --calibration",
+        )
+    scan.add_argument(
+        "--harmonic-bank",
+        action="store_true",
+        help="pool six grid harmonics in the audio stream (experimental)",
+    )
+    gallery = actions.add_parser(
+        "index-gallery", help="precompute local DINOv2 gallery descriptors"
+    )
+    gallery.add_argument("gallery", type=Path)
+    gallery.add_argument("--model-dir", type=Path, required=True)
+    gallery.add_argument("--device", default="cpu")
+    gallery.add_argument("--batch-size", type=int, default=8)
+    gallery.add_argument("-o", "--output", type=Path, required=True)
+    scan.add_argument("--embedding-cache", type=Path, help="verified index from index-gallery")
     scan.add_argument("--landmark-model", type=Path, help="local verified DINOv2 directory")
     scan.add_argument("--ocr-model", type=Path, help="local verified PP-OCRv5 directory")
     scan.add_argument("--sounds-model", type=Path, help="local verified AudioSet AST directory")
@@ -144,6 +163,20 @@ def main(argv=None):
 
             print("Verified manifest SHA-256", verify(args.report, args.case, args.expected))
             return 0
+        if args.action == "index-gallery":
+            import json
+
+            from .landmark_model import index_gallery
+
+            info = index_gallery(
+                args.gallery,
+                args.model_dir,
+                args.output,
+                device=args.device,
+                batch_size=args.batch_size,
+            )
+            print(json.dumps(info, allow_nan=False, indent=2))
+            return 0
         if args.action == "models":
             from .models import MODELS, install, verify
 
@@ -186,7 +219,13 @@ def main(argv=None):
             from .grid import match
 
             count = match(
-                args.paths, args.grid, args.nominal, args.device, args.output, args.calibration
+                args.paths,
+                args.grid,
+                args.nominal,
+                args.device,
+                args.output,
+                args.calibration,
+                args.review_noisy,
             )
             print(f"{count} of {len(args.paths)} traces matched. See {args.output}")
             return 0

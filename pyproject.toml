@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "traceclock"
-version = "0.3.1"
+version = "0.4.0"
 description = "Offline, reproducible time and location evidence from archival audio, video and photographs"
 readme = "README.md"
 license = "MIT"

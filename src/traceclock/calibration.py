@@ -49,7 +49,7 @@ def build(grid, controls, nominal, width=115, count=256, seed=123, device="cpu")
     other = reference(controls, nominal)
     _disjoint(search, other)
     windows = excerpts(other, width, count, seed)
-    null = []
+    null, review = [], []
     # Probe both instantaneous and smoothed measurements. Retain the stronger
     # spurious peak of the two for each control. These are paired observations.
     for i in range(0, count, 16):
@@ -58,12 +58,15 @@ def build(grid, controls, nominal, width=115, count=256, seed=123, device="cpu")
         smooth = np.stack([_smooth(x) for x in raw])
         if (np.std(smooth, axis=1) < 0.001).any():
             raise ValueError("Control archive contains flat intervals")
-        peaks, n = search_many(search, range(width), np.vstack((raw, smooth)), device)
+        twice = np.stack([_smooth(x) for x in smooth])
+        peaks, n = search_many(search, range(width), np.vstack((raw, smooth, twice)), device)
         if n <= 1 or any(not r for r in peaks):
             raise ValueError("Need a varying reference with enough searchable windows")
-        null.extend(
-            max(statistic(a), statistic(b)) for a, b in zip(peaks[: len(part)], peaks[len(part) :])
-        )
+        m = len(part)
+        for a, b, c in zip(peaks[:m], peaks[m : 2 * m], peaks[2 * m :], strict=True):
+            strongest = max(statistic(a), statistic(b))
+            null.append(strongest)
+            review.append(max(strongest, statistic(c)))
     return dict(
         schema=1,
         method="enf-paired-margin-v1",
@@ -78,6 +81,7 @@ def build(grid, controls, nominal, width=115, count=256, seed=123, device="cpu")
         control_sha256=digest(Path(controls)),
         control_starts=[float(s[0, 0]) for s in windows],
         max_scores=null,
+        review_max_scores=review,
     )
 
 
@@ -95,11 +99,19 @@ def read(path, grid, nominal):
     ):
         raise ValueError("Calibration does not match this archive, version or nominal frequency")
     values = data.get("max_scores")
+    review = data.get("review_max_scores")
+    starts = data.get("control_starts")
     if (
         not isinstance(values, list)
         or len(values) != data.get("count")
         or not 99 <= len(values) <= 4096
         or not all(type(v) in (int, float) and 0 <= v <= 1 for v in values)
+        or not isinstance(review, list)
+        or len(review) != len(values)
+        or not all(type(v) in (int, float) and raw <= v <= 1 for v, raw in zip(review, values))
+        or not isinstance(starts, list)
+        or len(starts) != len(values)
+        or not all(type(v) in (int, float) and math.isfinite(v) for v in starts)
         or not isinstance(data.get("control_sha256"), str)
         or not re.fullmatch("[a-f0-9]{64}", data["control_sha256"])
         or data["reference_sha256"] == data["control_sha256"]
@@ -109,6 +121,8 @@ def read(path, grid, nominal):
         or data["windows"] < 2
     ):
         raise ValueError("Invalid calibration values")
+    if np.any(np.diff(sorted(starts)) < data["width"] - 1e-4):
+        raise ValueError("Overlapping calibration controls")
     return data
 
 

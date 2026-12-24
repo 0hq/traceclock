@@ -71,6 +71,9 @@ def run(path: Path, options: dict, out: Path) -> dict:
     mode = options.get("mode", "audio")
     if nominal not in (50, 60) or mode not in ("audio", "video"):
         raise ValueError("Use nominal 50 or 60 and mode audio or video")
+    bank = options.get("harmonic_bank", False)
+    if type(bank) is not bool or (bank and (mode != "audio" or "harmonic" in options)):
+        raise ValueError("harmonic_bank must be boolean and is exclusive to auto-harmonic audio")
     harmonics = [1, 2, 3] if mode == "audio" else [2]
     if "harmonic" in options:
         h = options["harmonic"]
@@ -82,6 +85,9 @@ def run(path: Path, options: dict, out: Path) -> dict:
         raise ValueError("Accelerated ENF search requires a reference grid")
     if options.get("calibration") and not options.get("reference"):
         raise ValueError("Calibration requires a reference grid")
+    review_noisy = options.get("review_noisy", False)
+    if type(review_noisy) is not bool or (review_noisy and not options.get("calibration")):
+        raise ValueError("review_noisy must be boolean and requires calibration when enabled")
     backend = check_device(device)
     details = {"backend": backend, "mode": mode, "nominal_hz": nominal, "window_s": WINDOW}
     warnings = ["A matching periodic tone may come from playback or later copying."]
@@ -105,7 +111,15 @@ def run(path: Path, options: dict, out: Path) -> dict:
         return result
 
     tracks = {}
-    for h in harmonics:
+    if bank:
+        from .harmonics import track_bank
+
+        tracks["bank"] = track_bank(values, nominal)
+        details.update(harmonics=[1, 2, 3, 4, 5, 6], estimator="harmonic-bank-v1", step_hz=0.002)
+        warnings.append(
+            "Experimental six-harmonic estimate. Motor tones can follow a similar path."
+        )
+    for h in [] if bank else harmonics:
         track = _track(values, rate, nominal, h)
         if track is not None:
             tracks[h] = track
@@ -162,6 +176,10 @@ def run(path: Path, options: dict, out: Path) -> dict:
 
         calibration = read(options["calibration"], options["reference"], nominal)
     ref = assess(result, segments, centers, freq, best, tested, calibration)
+    if review_noisy:
+        from .noisy import review
+
+        review(segments, [(result, centers, freq, best)], device, calibration)
     if ref is not None:
         with (out / "enf-match.csv").open("w", encoding="utf-8", newline="") as stream:
             writer = csv.writer(stream)
@@ -177,6 +195,31 @@ def run(path: Path, options: dict, out: Path) -> dict:
                 )
         result["artifacts"].append("enf-match.csv")
     return result
+
+
+def _bounded(values):
+    center = np.median(values)
+    radius = 3 * 1.4826 * np.median(np.abs(values - center))
+    return np.clip(values, center - radius, center + radius)
+
+
+def robust_halves(ref, freq):
+    """Require each half to survive clipping at three robust standard deviations."""
+    out = []
+    for part in (slice(None, len(freq) // 2), slice(len(freq) // 2, None)):
+        valid = np.isfinite(freq[part])
+        if valid.sum() < 2:
+            return [0.0, 0.0]
+        x, y = _bounded(ref[part, 1][valid]), _bounded(freq[part][valid])
+        out.append(float(_scores(x, y)[0]))
+    return out
+
+
+def half_scores(ref, freq):
+    return [
+        float(_scores(ref[part, 1], freq[part])[0])
+        for part in (slice(None, len(freq) // 2), slice(len(freq) // 2, None))
+    ]
 
 
 def assess(result, segments, centers, freq, best, tested, calibration=None):
@@ -214,18 +257,26 @@ def assess(result, segments, centers, freq, best, tested, calibration=None):
         ref = segment[i : i + len(freq)]
         # Avoid accepting a single dramatic excursion followed by unrelated
         # material. The halves are diagnostic checks, not independent trials.
-        half_scores = [
-            float(_scores(ref[part, 1], freq[part])[0])
-            for part in (slice(None, len(freq) // 2), slice(len(freq) // 2, None))
-        ]
-        details["half_correlations"] = half_scores
-        if min(half_scores) < 0.55:
+        halves = half_scores(ref, freq)
+        details["half_correlations"] = halves
+        if min(halves) < 0.55:
             result["summary"] = "Candidate failed the two-half consistency check"
+            return None
+        clipped = robust_halves(ref, freq)
+        details["robust_half_correlations"] = clipped
+        if min(clipped) < 0.55:
+            result["summary"] = "Candidate depends on extreme samples in one or both halves"
             return None
         result.update(
             status="match",
             summary=f"Candidate clip start {iso(stamp)} (score {r:.3f})",
-            candidates=[{"time": iso(stamp), "score": r, "uncertainty_s": WINDOW // 2}],
+            candidates=[
+                {
+                    "time": iso(stamp),
+                    "score": r,
+                    "uncertainty_s": 5 if details.get("harmonic") == "bank" else WINDOW // 2,
+                }
+            ],
         )
         warnings.append(
             "Correlation and window width are heuristics. Verify on independent material."

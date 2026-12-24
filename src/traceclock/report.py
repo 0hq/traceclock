@@ -129,6 +129,11 @@ def render(report, root):
             parts.append(
                 f'<p class="notice">Negative controls &nbsp; · &nbsp; {gate["at_least_as_strong"]} of {gate["control_count"]} were as strong or stronger. Adjusted tail fraction {gate["tail_fraction"]:.4f}, limit {gate["maximum"]:.4f}.</p>'
             )
+        review = r["details"].get("noisy_review", {})
+        if review.get("lead_time"):
+            parts.append(
+                f'<p class="warn">Review only · {e(review["lead_time"])}. Raw and filtered peaks agree. The original check failed, so this time is excluded from the timeline.</p>'
+            )
         if r["method"] == "ocr" and "ocr.json" in r["artifacts"]:
             rows = json.loads((root / ident / "ocr.json").read_text(encoding="utf-8"))
             parts.append('<div class="proof">')
@@ -148,6 +153,7 @@ def render(report, root):
                             if any(not c["agrees"] for c in row["crop_checks"])
                             else "unstable score"
                         )
+                    reason = e(row.get("withheld_reason") or reason)
                     suggestion = f"<em>Withheld · {reason}</em>"
                 parts.append(
                     f'<div><span>#{int(row["region"]):02}</span><a href="{crop}"><img loading="lazy" alt="Review region {row["region"]}" src="{crop}"></a><b>{suggestion}</b><span>{row["recognition_score"]:.3f}</span></div>'

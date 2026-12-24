@@ -299,7 +299,9 @@ def _landmark(path, options, out):
             }
             for i, (p, score) in enumerate(ranking, 1)
         }
-    elif retriever != "sift" or any(k in options for k in ("model_dir", "top_k", "batch_size")):
+    elif retriever != "sift" or any(
+        k in options for k in ("model_dir", "top_k", "batch_size", "embedding_cache")
+    ):
         raise ValueError("Use retriever sift alone or dinov2 with a local model_dir")
     partial = len(retrieval) > len(gallery)
     details.update(geometry_checked=len(gallery), partial_gallery=partial)
@@ -323,18 +325,21 @@ def _landmark(path, options, out):
                 "score": score,
                 "inliers": len(a),
                 "query_coverage": float(q),
+                "reference_coverage": float(r),
                 **coords.get(ref.name, {}),
             }
         )
+        if np.array_equal(query, image):
+            candidates[-1]["query_duplicate"] = True
         if retrieval:
             retrieval[ref].update(geometry="candidate", inliers=len(a), geometric_score=score)
             candidates[-1].update(
                 retrieval_rank=retrieval[ref]["rank"], cosine=retrieval[ref]["cosine"]
             )
-        if score > best:
+        if score > best or (score == best and ref.name < winner[0]):
             best = score
-            winner = (image, a, b)
-    candidates.sort(key=lambda c: -c["score"])
+            winner = (ref.name, image, a, b)
+    candidates.sort(key=lambda c: (-c["score"], c["reference"]))
     warnings = [
         "A shared sign or repeated facade can match in different places. Coordinates refer to the reference."
     ]
@@ -351,8 +356,20 @@ def _landmark(path, options, out):
         warnings.append(
             "Unchecked references could hide competing matches. Remove top_k to adjudicate."
         )
+    details["geometric_candidates"] = len(candidates)
+    ambiguous = False
+    if len(candidates) > 1:
+        details["geometric_margin"] = best - candidates[1]["score"]
+        ambiguous = details["geometric_margin"] < 0.08
+        if ambiguous:
+            warnings.append("Two geometric candidates score within 0.08. Review both references.")
+    duplicate = bool(candidates and candidates[0].get("query_duplicate"))
+    if duplicate:
+        warnings.append(
+            "The leading reference has identical pixels to the query. Check source independence."
+        )
     if winner is not None:
-        image, a, b = winner
+        _, image, a, b = winner
         panels = []
         points = []
         for im, xy in ((query, a), (image, b)):
@@ -368,11 +385,7 @@ def _landmark(path, options, out):
                 overlay, tuple(p), tuple(q + [panels[0].shape[1], 0]), (80, 255, 255), 1, cv.LINE_AA
             )
         files.append(_write(out, "correspondences.png", overlay))
-    strong = (
-        not partial
-        and best >= 0.5
-        and (len(candidates) == 1 or best - candidates[1]["score"] >= 0.08)
-    )
+    strong = not (partial or ambiguous or duplicate) and best >= 0.5
     summary = (
         f"Shared visual landmarks with {candidates[0]['reference']}."
         if strong

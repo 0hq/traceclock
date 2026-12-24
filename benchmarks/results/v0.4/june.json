@@ -1,0 +1,81 @@
+{
+  "backend": {
+    "device": "torch-cpu",
+    "torch_version": "2.16.0"
+  },
+  "traces_per_condition": 128,
+  "width": 115,
+  "profile_sha256": "d22f5fa871a7dd14d8a8ec2d9aa8ffa414b0d875bfc9ae613302b40265a7b5e4",
+  "held_out_sha256": "b5b42db0b5fdfb03ead4f051a3a6d7e3ae5584c2a6f58ffff36f613b0b29d8ef",
+  "target_sha256": "95f04b44caa71c1080ade54140b76b1b6f2460540274ca233847eb9af0e2ac98",
+  "control_sha256": "4fdbce0ee1fe78f84b32b7285a2492ccc6339a12b6724c7408e4debbf8f0747e",
+  "results": {
+    "in_0.0015_rho0": {
+      "counts": {
+        "match_exact": 114,
+        "withheld": 13,
+        "review_exact": 1
+      },
+      "errors": []
+    },
+    "in_0.004_rho0": {
+      "counts": {
+        "withheld": 71,
+        "review_exact": 39,
+        "match_exact": 16,
+        "review_wrong": 2
+      },
+      "errors": [
+        {
+          "category": "review",
+          "source_start": 1584228760.0,
+          "error_s": -1.0
+        },
+        {
+          "category": "review",
+          "source_start": 1583914695.0,
+          "error_s": 1.0
+        }
+      ]
+    },
+    "in_0.008_rho0": {
+      "counts": {
+        "withheld": 126,
+        "review_exact": 2
+      },
+      "errors": []
+    },
+    "in_0.004_rho0.8": {
+      "counts": {
+        "withheld": 97,
+        "match_exact": 27,
+        "review_exact": 4
+      },
+      "errors": []
+    },
+    "out_0.0015_rho0": {
+      "counts": {
+        "withheld": 128
+      },
+      "errors": []
+    },
+    "out_0.004_rho0": {
+      "counts": {
+        "withheld": 128
+      },
+      "errors": []
+    },
+    "out_0.008_rho0": {
+      "counts": {
+        "withheld": 128
+      },
+      "errors": []
+    },
+    "out_0.004_rho0.8": {
+      "counts": {
+        "withheld": 128
+      },
+      "errors": []
+    }
+  }
+}

@@ -19,6 +19,10 @@ AIRCRAFT = (
     "Helicopter",
     "Fixed-wing aircraft, airplane",
 )
+WIND = ("Wind", "Wind noise (microphone)")
+# Frozen on ESC-50 folds 1–3. Keep all screen hits for manual review.
+AIRCRAFT_SCREEN = 0.01
+AIRCRAFT_PRIORITY = 0.07
 _LABELS = AIRCRAFT + (
     "Train",
     "Train whistle",
@@ -31,6 +35,35 @@ _LABELS = AIRCRAFT + (
     "Siren",
     "Speech",
 )
+
+
+def aircraft_decision(score, wind_score, screen=AIRCRAFT_SCREEN):
+    """Triage a broad screen hit. Equal competing wind scores count as ambiguous."""
+    if score < screen:
+        return "below_screen"
+    if wind_score >= score:
+        return "wind_ambiguous"
+    if score < AIRCRAFT_PRIORITY:
+        return "weak"
+    return "priority"
+
+
+def aircraft_scores(values, ids):
+    """Pair each strongest score with its original AudioSet label."""
+    label = max(AIRCRAFT, key=lambda name: values[ids[name]])
+    wind = max(WIND, key=lambda name: values[ids[name]])
+    return label, float(values[ids[label]]), wind, float(values[ids[wind]])
+
+
+def validate_scores(scores, batch_size, num_labels):
+    if (
+        not isinstance(scores, np.ndarray)
+        or scores.shape != (batch_size, num_labels)
+        or scores.dtype.kind != "f"
+        or not np.isfinite(scores).all()
+        or np.any((scores < 0) | (scores > 1))
+    ):
+        raise ValueError("Invalid sound model output")
 
 
 def _probabilities(model, features, individual):
@@ -98,7 +131,7 @@ def run(path, options, out):
         or len(labels) > 32
     ):
         raise ValueError("Supply 1–32 distinct AudioSet labels")
-    threshold = float(options.get("min_score", 0.01 if aircraft else 0.3))
+    threshold = float(options.get("min_score", AIRCRAFT_SCREEN if aircraft else 0.3))
     hop = options.get("hop_s", 5)
     size = options.get("batch_size", 4)
     if (
@@ -115,7 +148,8 @@ def run(path, options, out):
     if device == "torch-cpu":
         device = "cpu"
     ids, infer, backend = _load(Path(options["model_dir"]), device)
-    unknown = [s for s in labels if s not in ids]
+    required = (*AIRCRAFT, *WIND) if aircraft else labels
+    unknown = [s for s in required if s not in ids]
     if unknown:
         raise ValueError(f"Unknown AudioSet labels: {unknown}")
     samples = audio(path, rate=_RATE)
@@ -130,38 +164,59 @@ def run(path, options, out):
     rows = []
     for i in range(0, len(active), size):
         indices = active[i : i + size]
-        logits = infer([samples[s : s + chunk] for s in indices])
-        if not np.isfinite(logits).all() or len(logits) != len(indices):
-            raise ValueError("Invalid sound model output")
-        for s, values in zip(indices, logits):
-            selected = [max(labels, key=lambda label: values[ids[label]])] if aircraft else labels
-            for label in selected:
-                score = float(values[ids[label]])
-                if score >= threshold:
-                    row = [s / _RATE, min(s + chunk, len(samples)) / _RATE, label, score]
-                    if aircraft:
-                        row.append(
-                            float(max(values[ids["Wind"]], values[ids["Wind noise (microphone)"]]))
-                        )
-                    rows.append(row)
+        scores = infer([samples[s : s + chunk] for s in indices])
+        validate_scores(scores, len(indices), len(ids))
+        for s, values in zip(indices, scores):
+            interval = [s / _RATE, min(s + chunk, len(samples)) / _RATE]
+            if aircraft:
+                label, score, wind, wind_score = aircraft_scores(values, ids)
+                decision = aircraft_decision(score, wind_score, threshold)
+                if decision != "below_screen":
+                    rows.append([*interval, label, score, wind_score, wind, decision])
+            else:
+                for label in labels:
+                    score = float(values[ids[label]])
+                    if score >= threshold:
+                        rows.append([*interval, label, score])
     out.mkdir(exist_ok=True, parents=True)
-    fields = ["start_s", "end_s", "label", "score"] + (["wind_score"] if aircraft else [])
-    write_csv(out / "sound-windows.csv", fields, rows)
-    flags = [dict(zip(fields, row)) for row in sorted(rows, key=lambda x: -x[3])[:10]]
-    caution = (
-        [
-            "Wind caused false alarms in held-out clips. Compare wind scores and review each segment manually."
-        ]
-        if aircraft
-        else []
+    fields = ["start_s", "end_s", "label", "score"]
+    shortlist = rows
+    details = {}
+    caution = []
+    summary = (
+        f"{len(rows)} sound labels above the review threshold in {len(active)} analyzed windows"
     )
+    if aircraft:
+        fields.extend(["wind_score", "wind_label", "decision"])
+        shortlist = [row for row in rows if row[-1] == "priority"]
+        ambiguous = sum(row[-1] == "wind_ambiguous" for row in rows)
+        weak = len(rows) - len(shortlist) - ambiguous
+        details.update(
+            priority_min_score=max(threshold, AIRCRAFT_PRIORITY),
+            wind_labels=list(WIND),
+            wind_rule="wind_score >= score",
+            screened_hits=len(rows),
+            priority_windows=len(shortlist),
+            wind_ambiguous_windows=ambiguous,
+            weak_windows=weak,
+        )
+        summary = (
+            f"{len(shortlist)} priority aircraft cues in {len(active)} analyzed windows. "
+            f"CSV also includes {ambiguous} wind-ambiguous and {weak} weak cues."
+        )
+        caution.append(
+            "Wind, vacuum cleaners and washing machines can trigger priority aircraft cues. "
+            "Listen for local motors. For higher recall, review all hits in sound-windows.csv."
+        )
+    write_csv(out / "sound-windows.csv", fields, rows)
+    flags = [dict(zip(fields, row)) for row in sorted(shortlist, key=lambda x: -x[3])[:10]]
     if backend.get("empty_mel_filters"):
         caution.append(
             f"The reference feature extractor has {backend['empty_mel_filters']} empty mel filters. Compare runs using the same preprocessing backend."
         )
     return result(
-        "measured" if rows else "inconclusive",
-        f"{len(rows)} sound labels above the review threshold in {len(active)} analyzed windows",
+        "measured" if shortlist else "inconclusive",
+        summary,
         candidates=flags,
         artifacts=["sound-windows.csv"],
         warnings=caution
@@ -176,4 +231,5 @@ def run(path, options, out):
         window_s=seconds,
         labels=labels,
         skipped_windows=len(starts) - len(active),
+        **details,
     )

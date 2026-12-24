@@ -14,7 +14,7 @@ from .runner import _validate, combine
 # Allow only user-facing options. The runner supplies vision.operation itself.
 _TIME = "start end step_s times "
 _OPTIONS = {
-    "enf": "mode nominal harmonic readout_ms roi start reference device calibration",
+    "enf": "mode nominal harmonic readout_ms roi start reference device calibration review_noisy harmonic_bank",
     "archive": "references nominal block_s",
     "doppler": _TIME + "reference sites lat lon alt_m events band_hz sound_speed max_gap_s",
     "sync": "reference start feature rate_hz drift_ppm min_score min_margin min_half_score "
@@ -25,7 +25,7 @@ _OPTIONS = {
     "sky": _TIME + "lat lon alt_m separation_s top",
     "cloud": "reference lat lon heading_deg pitch_deg hfov_deg heights_m",
     "metadata": "offset",
-    "landmark": "reference retriever top_k model_dir batch_size device",
+    "landmark": "reference retriever top_k model_dir batch_size device embedding_cache",
     "sensor": "reference",
     "document": "reference images frames corners other_corners size mirror",
     "motion": "point first_frame max_frames fps start stabilize_px calibration_px calibration_m",
@@ -120,7 +120,7 @@ def _model(method, opts, folder, checked):
         retriever = opts.get("retriever", "dinov2" if "model_dir" in opts else "sift")
         if retriever == "sift":
             _check(
-                not {"model_dir", "batch_size", "top_k"} & opts.keys(),
+                not {"model_dir", "batch_size", "top_k", "embedding_cache"} & opts.keys(),
                 "SIFT cannot use DINOv2 settings",
             )
             return
@@ -222,6 +222,15 @@ def _settings(method, opts):
         _check(float(opts.get("nominal", 50)) in (50, 60), "nominal must be 50 or 60")
     if method == "enf":
         _check(opts.get("mode", "audio") in ("audio", "video"), "mode must be audio or video")
+        _check(type(opts.get("review_noisy", False)) is bool, "expected boolean review_noisy")
+        if opts.get("review_noisy"):
+            _check("calibration" in opts, "review_noisy requires calibration")
+        _check(type(opts.get("harmonic_bank", False)) is bool, "expected boolean harmonic_bank")
+        if opts.get("harmonic_bank"):
+            _check(
+                opts.get("mode", "audio") == "audio" and "harmonic" not in opts,
+                "harmonic_bank needs audio and cannot use harmonic",
+            )
         harmonic = opts.get("harmonic", 2)
         _check(type(harmonic) is int and 1 <= harmonic <= 6, "expected harmonic from 1 to 6")
         if opts.get("device", "cpu") != "cpu" or "calibration" in opts:
@@ -287,6 +296,11 @@ def validate(path: Path) -> list[str]:
         )
         if "calibration" in opts:
             locate("calibration", opts["calibration"])
+        cache = (
+            locate("embedding_cache", opts["embedding_cache"])
+            if "embedding_cache" in opts
+            else None
+        )
         folder = locate("model_dir", opts["model_dir"], True) if "model_dir" in opts else None
         for field in ("images", "references"):
             if field in opts:
@@ -317,6 +331,11 @@ def validate(path: Path) -> list[str]:
             if method in _DIRECTORIES and ref is not None:
                 _directory_contents(method, ref)
             _model(method, opts, folder, checked)
+            if method == "landmark" and cache is not None and ref is not None:
+                from .landmark_model import verify_cache
+
+                _check(isinstance(cache, Path), "embedding_cache must be a local index file")
+                verify_cache(ref, cache)
         except _ERRORS as exc:
             issues.append(f"{ident}: {exc}")
         if not missing:

@@ -1,6 +1,6 @@
 """Reproducible archival media investigations."""
 
-__version__ = "0.3.1"
+__version__ = "0.4.0"
 
 
 def run_case(case, output):

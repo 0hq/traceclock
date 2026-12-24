@@ -81,7 +81,10 @@ def _snapshot(root):
 def _declared(job):
     opts = job.get("options", {})
     _check(isinstance(opts, dict), "Invalid case options")
-    paths = [job.get("input"), *(opts.get(k) for k in ("reference", "model_dir", "calibration"))]
+    paths = [
+        job.get("input"),
+        *(opts.get(k) for k in ("reference", "model_dir", "calibration", "embedding_cache")),
+    ]
     for key in ("images", "references"):
         if isinstance(opts.get(key), list):
             paths.extend(opts[key])

@@ -39,6 +39,14 @@ def scan(args):
 
     if args.calibration and not args.grid:
         raise ValueError("--calibration requires --grid")
+    if args.harmonic_bank and "audio" not in kinds:
+        raise ValueError("--harmonic-bank needs an audio stream")
+    if args.embedding_cache and args.embedding_cache.is_symlink():
+        raise ValueError("--embedding-cache must be an ordinary index file")
+    if args.review_noisy and not args.calibration:
+        raise ValueError("--review-noisy requires --calibration")
+    if args.embedding_cache and not args.landmark_model:
+        raise ValueError("--embedding-cache requires --landmark-model")
     if args.landmark_model and not args.gallery:
         raise ValueError("--landmark-model requires --gallery")
     if args.ocr_model and "image" not in kinds:
@@ -57,6 +65,8 @@ def scan(args):
                 if args.landmark_model
                 else {}
             )
+            if args.embedding_cache:
+                model_opts["embedding_cache"] = relative(args.embedding_cache)
             step("scene", "landmark", reference=relative(args.gallery), **model_opts)
         if args.ocr_model:
             step("reading", "ocr", model_dir=relative(args.ocr_model))
@@ -77,6 +87,10 @@ def scan(args):
                     opts["reference"] = relative(args.grid)
                 if args.calibration:
                     opts["calibration"] = relative(args.calibration)
+                if args.harmonic_bank and mode == "audio":
+                    opts["harmonic_bank"] = True
+                if args.review_noisy:
+                    opts["review_noisy"] = True
                 step(f"{mode}-{hz}hz", "enf", **opts)
     if args.device != "cpu" and not args.grid:
         raise ValueError("Accelerated ENF search needs --grid")

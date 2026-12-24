@@ -1,0 +1,164 @@
+{
+  "python": "3.12.16",
+  "system": "Darwin",
+  "machine": "arm64",
+  "provider": "CPUExecutionProvider",
+  "onnxruntime": "1.32.0",
+  "numpy": "2.5.5",
+  "pillow": "13.0.0",
+  "opencv": "5.1.0",
+  "min_score": 0.95,
+  "min_digit_score": 0.9,
+  "development": [
+    {
+      "seed": 5603,
+      "layout": "groups",
+      "lines": 210,
+      "missed": 0,
+      "multiple": 0,
+      "policies": {
+        "single": {
+          "exact": 165,
+          "wrong": 22,
+          "withheld": 23,
+          "wrong_with_digit_change": 6,
+          "wrong_spacing_only": 14
+        },
+        "three_crops": {
+          "exact": 143,
+          "wrong": 3,
+          "withheld": 64,
+          "wrong_with_digit_change": 2,
+          "wrong_spacing_only": 0
+        },
+        "digit_floor": {
+          "exact": 119,
+          "wrong": 1,
+          "withheld": 90,
+          "wrong_with_digit_change": 0,
+          "wrong_spacing_only": 0
+        },
+        "digit_and_contrast": {
+          "exact": 114,
+          "wrong": 0,
+          "withheld": 96,
+          "wrong_with_digit_change": 0,
+          "wrong_spacing_only": 0
+        }
+      }
+    }
+  ],
+  "held_out": [
+    {
+      "seed": 7109,
+      "layout": "groups",
+      "lines": 210,
+      "missed": 0,
+      "multiple": 0,
+      "policies": {
+        "single": {
+          "exact": 165,
+          "wrong": 11,
+          "withheld": 34,
+          "wrong_with_digit_change": 3,
+          "wrong_spacing_only": 7
+        },
+        "three_crops": {
+          "exact": 144,
+          "wrong": 0,
+          "withheld": 66,
+          "wrong_with_digit_change": 0,
+          "wrong_spacing_only": 0
+        },
+        "digit_floor": {
+          "exact": 125,
+          "wrong": 0,
+          "withheld": 85,
+          "wrong_with_digit_change": 0,
+          "wrong_spacing_only": 0
+        },
+        "digit_and_contrast": {
+          "exact": 119,
+          "wrong": 0,
+          "withheld": 91,
+          "wrong_with_digit_change": 0,
+          "wrong_spacing_only": 0
+        }
+      }
+    },
+    {
+      "seed": 9689,
+      "layout": "records",
+      "lines": 210,
+      "missed": 0,
+      "multiple": 0,
+      "policies": {
+        "single": {
+          "exact": 177,
+          "wrong": 9,
+          "withheld": 24,
+          "wrong_with_digit_change": 6,
+          "wrong_spacing_only": 2
+        },
+        "three_crops": {
+          "exact": 168,
+          "wrong": 3,
+          "withheld": 39,
+          "wrong_with_digit_change": 1,
+          "wrong_spacing_only": 1
+        },
+        "digit_floor": {
+          "exact": 151,
+          "wrong": 2,
+          "withheld": 57,
+          "wrong_with_digit_change": 1,
+          "wrong_spacing_only": 1
+        },
+        "digit_and_contrast": {
+          "exact": 147,
+          "wrong": 1,
+          "withheld": 62,
+          "wrong_with_digit_change": 1,
+          "wrong_spacing_only": 0
+        }
+      }
+    },
+    {
+      "seed": 14591,
+      "layout": "duplex",
+      "lines": 210,
+      "missed": 0,
+      "multiple": 0,
+      "policies": {
+        "single": {
+          "exact": 62,
+          "wrong": 101,
+          "withheld": 47,
+          "wrong_with_digit_change": 5,
+          "wrong_spacing_only": 95
+        },
+        "three_crops": {
+          "exact": 35,
+          "wrong": 73,
+          "withheld": 102,
+          "wrong_with_digit_change": 4,
+          "wrong_spacing_only": 68
+        },
+        "digit_floor": {
+          "exact": 30,
+          "wrong": 49,
+          "withheld": 131,
+          "wrong_with_digit_change": 2,
+          "wrong_spacing_only": 46
+        },
+        "digit_and_contrast": {
+          "exact": 28,
+          "wrong": 28,
+          "withheld": 154,
+          "wrong_with_digit_change": 0,
+          "wrong_spacing_only": 28
+        }
+      }
+    }
+  ]
+}

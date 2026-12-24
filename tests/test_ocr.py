@@ -20,6 +20,8 @@ def test_ctc_blank_and_repeated_labels():
     assert ocr._decode(np.eye(4)[[0, 0]][None], labels) == ("", 0, 0, [])
     with pytest.raises(ValueError, match="dimensions"):
         ocr._decode(np.ones((1, 5, 3)), labels)
+    with pytest.raises(ValueError, match="probability mass"):
+        ocr._decode(np.full((1, 5, 4), 0.99), labels)
 
 
 @pytest.mark.parametrize(
@@ -164,6 +166,49 @@ def test_crop_instability_overrules_high_score(monkeypatch):
     assert [c["agrees"] for c in checks] == [False, True]
 
 
+@pytest.mark.parametrize("weak_pass", [0, 1, 2, 3, None])
+def test_digit_floor_on_every_pass(monkeypatch, weak_pass):
+    passes = []
+
+    def read(*args, sharpen=False):
+        # A single unreliable digit barely affects this line's mean score.
+        text = "Serial number 1001"
+        scores = [1.0] * (len(text) - 1) + [0.89 if len(passes) == weak_pass else 0.90]
+        passes.append(sharpen)
+        return text, np.mean(scores), min(scores), scores
+
+    monkeypatch.setattr(ocr, "_recognize", read)
+    *_, show, checks = ocr._review(None, None, np.zeros((4, 2)), [], 0.95)
+    assert show == (weak_pass is None)
+    assert all(check["agrees"] and check["mean"] > 0.99 for check in checks)
+    assert passes == [False] * 3 + ([True] if weak_pass in (3, None) else [])
+
+
+def test_contrast_can_only_withhold(monkeypatch, tmp_path):
+    image = tmp_path / "page.png"
+    Image.new("RGB", (160, 90), "white").save(image)
+    quad = np.float32([[11, 15], [125, 15], [125, 43], [11, 43]])
+    monkeypatch.setattr(ocr, "_load", lambda *a: (None, None, None, "test"))
+    monkeypatch.setattr(ocr, "_detect", lambda *a: [(quad, 0.99)])
+
+    def read(*args, sharpen=False):
+        text = "Date 1968" if sharpen else "Date 1963"
+        return text, 1.0, 1.0, [1.0] * len(text)
+
+    monkeypatch.setattr(ocr, "_recognize", read)
+    result = ocr.run(image, {"model_dir": "unused"}, tmp_path)
+    assert result["status"] == "inconclusive"
+    assert result["candidates"] == []
+    assert result["details"]["min_digit_score"] == 0.90
+    raw = (tmp_path / "ocr.json").read_text()
+    assert "Date" not in raw
+    (row,) = json.loads(raw)
+    assert row["withheld_reason"] == "contrast disagreement"
+    assert row["suggestion"] is None and row["character_scores"] == []
+    assert row["lowest_digit_score"] == 1
+    assert [c["agrees"] for c in row["crop_checks"]] == [True, True, False]
+
+
 def _degraded(rng, level):
     page = Image.new("RGB", (960, 520), "white")
     draw = ImageDraw.Draw(page)
@@ -188,7 +233,7 @@ def test_degraded_numbers():
     det, rec, labels, _ = ocr._load(_weights())
     rng = np.random.default_rng(5603)
     # Count all known source lines, including detections that never reached recognition.
-    counts = np.zeros((2, 2), dtype=int)
+    counts = np.zeros((3, 2), dtype=int)
     for level in [2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7]:
         for _ in range(6):
             page, truth = _degraded(rng, level)
@@ -197,12 +242,22 @@ def test_degraded_numbers():
                 line = int((poly[:, 1].mean() - 8) / 94)
                 assert 0 <= line < 5 and line not in seen
                 seen.add(line)
-                text, score, lowest, _, show, _ = ocr._review(rec, page, poly, labels, 0.95)
+                text, score, lowest, _, show, checks = ocr._review(rec, page, poly, labels, 0.95)
                 ok = bool(text.strip() and score >= 0.95 and lowest >= 0.35)
-                assert not show or ok
+                three = (
+                    ok
+                    and len(checks) >= 2
+                    and all(
+                        c["agrees"] and c["mean"] >= 0.95 and c["weakest"] >= 0.35
+                        for c in checks[:2]
+                    )
+                )
+                assert not show or three
                 col = int(text != truth[line])
                 counts[0, col] += int(ok)
-                counts[1, col] += int(show)
-    for name, (right, wrong) in zip(("single", "three crops"), counts):
+                counts[1, col] += int(three)
+                counts[2, col] += int(show)
+    for name, (right, wrong) in zip(("single", "three crops", "digit and contrast"), counts):
         print(f"{name} yielded {right} exact, {wrong} wrong, {210 - right - wrong} withheld")
     assert counts[1, 0] >= 105 and counts[1, 1] < counts[0, 1]
+    assert counts[2, 0] >= 105 and counts[2, 1] <= counts[1, 1]

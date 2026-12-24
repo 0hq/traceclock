@@ -1,0 +1,1046 @@
+{
+  "version": "0.4.0",
+  "source_revision": "78ed7f3784949f769f291fc1cb94acd10da6322f",
+  "split": "development",
+  "excerpt": "full",
+  "totals": {
+    "standard": {
+      "withheld": 42,
+      "wrong_day": 0,
+      "negative_matches": 0
+    },
+    "bank": {
+      "within_5s": 17,
+      "withheld": 25,
+      "wrong_day": 0,
+      "negative_matches": 0
+    }
+  },
+  "records": [
+    {
+      "clip": "001.wav",
+      "day": "001_ref.wav",
+      "alternate": "002_ref.wav",
+      "alignment": 0.999456,
+      "alignment_margin": 0.218212,
+      "verified_reference": true,
+      "standard": {
+        "valid": 27,
+        "total": 477,
+        "harmonic": 3,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 401,
+        "total": 477,
+        "harmonic": "bank",
+        "score": 0.899245,
+        "error_s": 2.0,
+        "decision": "within_5s",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "002.wav",
+      "day": "002_ref.wav",
+      "alternate": "003-004_ref.wav",
+      "alignment": 1.0,
+      "alignment_margin": 0.187322,
+      "verified_reference": true,
+      "standard": {
+        "valid": 402,
+        "total": 532,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 474,
+        "total": 532,
+        "harmonic": "bank",
+        "score": 0.844165,
+        "error_s": 2.0,
+        "decision": "within_5s",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "003.wav",
+      "day": "003-004_ref.wav",
+      "alternate": "005_ref.wav",
+      "alignment": 0.998881,
+      "alignment_margin": 0.214864,
+      "verified_reference": true,
+      "standard": {
+        "valid": 133,
+        "total": 647,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 645,
+        "total": 647,
+        "harmonic": "bank",
+        "score": 0.962049,
+        "error_s": -3.0,
+        "decision": "within_5s",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "004.wav",
+      "day": "003-004_ref.wav",
+      "alternate": "005_ref.wav",
+      "alignment": 0.998729,
+      "alignment_margin": 0.2598,
+      "verified_reference": true,
+      "standard": {
+        "valid": 18,
+        "total": 599,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 406,
+        "total": 599,
+        "harmonic": "bank",
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "005.wav",
+      "day": "005_ref.wav",
+      "alternate": "006-007_ref.wav",
+      "alignment": 0.999208,
+      "alignment_margin": 0.266308,
+      "verified_reference": true,
+      "standard": {
+        "valid": 8,
+        "total": 668,
+        "harmonic": 1,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 668,
+        "total": 668,
+        "harmonic": "bank",
+        "score": 0.739317,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "006.wav",
+      "day": "006-007_ref.wav",
+      "alternate": "008-009_ref.wav",
+      "alignment": 0.999399,
+      "alignment_margin": 0.223251,
+      "verified_reference": true,
+      "standard": {
+        "valid": 309,
+        "total": 560,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 547,
+        "total": 560,
+        "harmonic": "bank",
+        "score": 0.654382,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "007.wav",
+      "day": "006-007_ref.wav",
+      "alternate": "008-009_ref.wav",
+      "alignment": 0.999411,
+      "alignment_margin": 0.208213,
+      "verified_reference": true,
+      "standard": {
+        "valid": 76,
+        "total": 599,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 518,
+        "total": 599,
+        "harmonic": "bank",
+        "score": 0.587105,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "008.wav",
+      "day": "008-009_ref.wav",
+      "alternate": "010_ref.wav",
+      "alignment": 0.999999,
+      "alignment_margin": 0.233765,
+      "verified_reference": true,
+      "standard": {
+        "valid": 727,
+        "total": 756,
+        "harmonic": 2,
+        "score": 0.699468,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 751,
+        "total": 756,
+        "harmonic": "bank",
+        "score": 0.856872,
+        "error_s": -2.0,
+        "decision": "within_5s",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "009.wav",
+      "day": "008-009_ref.wav",
+      "alternate": "010_ref.wav",
+      "alignment": 1.0,
+      "alignment_margin": 0.279757,
+      "verified_reference": true,
+      "standard": {
+        "valid": 687,
+        "total": 757,
+        "harmonic": 2,
+        "score": 0.707252,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 751,
+        "total": 757,
+        "harmonic": "bank",
+        "score": 0.933668,
+        "error_s": 1.0,
+        "decision": "within_5s",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "010.wav",
+      "day": "010_ref.wav",
+      "alternate": "011_ref.wav",
+      "alignment": 0.99892,
+      "alignment_margin": 0.249851,
+      "verified_reference": true,
+      "standard": {
+        "valid": 212,
+        "total": 725,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 574,
+        "total": 725,
+        "harmonic": "bank",
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "011.wav",
+      "day": "011_ref.wav",
+      "alternate": "012-013_ref.wav",
+      "alignment": 0.999988,
+      "alignment_margin": 0.256643,
+      "verified_reference": true,
+      "standard": {
+        "valid": 685,
+        "total": 744,
+        "harmonic": 2,
+        "score": 0.695598,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 742,
+        "total": 744,
+        "harmonic": "bank",
+        "score": 0.96832,
+        "error_s": 1.0,
+        "decision": "within_5s",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "012.wav",
+      "day": "012-013_ref.wav",
+      "alternate": "014_ref.wav",
+      "alignment": 0.999986,
+      "alignment_margin": 0.155293,
+      "verified_reference": true,
+      "standard": {
+        "valid": 13,
+        "total": 642,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 416,
+        "total": 642,
+        "harmonic": "bank",
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "013.wav",
+      "day": "012-013_ref.wav",
+      "alternate": "014_ref.wav",
+      "alignment": 0.999086,
+      "alignment_margin": 0.180458,
+      "verified_reference": true,
+      "standard": {
+        "valid": 315,
+        "total": 633,
+        "harmonic": 3,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 465,
+        "total": 633,
+        "harmonic": "bank",
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "014.wav",
+      "day": "014_ref.wav",
+      "alternate": "015_ref.wav",
+      "alignment": 0.99999,
+      "alignment_margin": 0.234272,
+      "verified_reference": true,
+      "standard": {
+        "valid": 129,
+        "total": 707,
+        "harmonic": 3,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 499,
+        "total": 707,
+        "harmonic": "bank",
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "015.wav",
+      "day": "015_ref.wav",
+      "alternate": "016-019_ref.wav",
+      "alignment": 0.999993,
+      "alignment_margin": 0.234744,
+      "verified_reference": true,
+      "standard": {
+        "valid": 109,
+        "total": 623,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 418,
+        "total": 623,
+        "harmonic": "bank",
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "016.wav",
+      "day": "016-019_ref.wav",
+      "alternate": "020-025_ref.wav",
+      "alignment": 0.999999,
+      "alignment_margin": 0.251733,
+      "verified_reference": true,
+      "standard": {
+        "valid": 473,
+        "total": 717,
+        "harmonic": 3,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 691,
+        "total": 717,
+        "harmonic": "bank",
+        "score": 0.810942,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "017.wav",
+      "day": "016-019_ref.wav",
+      "alternate": "020-025_ref.wav",
+      "alignment": 1.0,
+      "alignment_margin": 0.169419,
+      "verified_reference": true,
+      "standard": {
+        "valid": 610,
+        "total": 644,
+        "harmonic": 2,
+        "score": 0.687715,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 636,
+        "total": 644,
+        "harmonic": "bank",
+        "score": 0.893016,
+        "error_s": -3.0,
+        "decision": "within_5s",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "018.wav",
+      "day": "016-019_ref.wav",
+      "alternate": "020-025_ref.wav",
+      "alignment": 1.0,
+      "alignment_margin": 0.260985,
+      "verified_reference": true,
+      "standard": {
+        "valid": 667,
+        "total": 701,
+        "harmonic": 2,
+        "score": 0.735768,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 697,
+        "total": 701,
+        "harmonic": "bank",
+        "score": 0.936245,
+        "error_s": 0.0,
+        "decision": "within_5s",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "019.wav",
+      "day": "016-019_ref.wav",
+      "alternate": "020-025_ref.wav",
+      "alignment": 1.0,
+      "alignment_margin": 0.144949,
+      "verified_reference": true,
+      "standard": {
+        "valid": 733,
+        "total": 738,
+        "harmonic": 2,
+        "score": 0.712114,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 733,
+        "total": 738,
+        "harmonic": "bank",
+        "score": 0.904152,
+        "error_s": 2.0,
+        "decision": "within_5s",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "020.wav",
+      "day": "020-025_ref.wav",
+      "alternate": "026-028_ref.wav",
+      "alignment": 0.999417,
+      "alignment_margin": 0.216438,
+      "verified_reference": true,
+      "standard": {
+        "valid": 487,
+        "total": 700,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 602,
+        "total": 700,
+        "harmonic": "bank",
+        "score": 0.904043,
+        "error_s": 1.0,
+        "decision": "within_5s",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "021.wav",
+      "day": "020-025_ref.wav",
+      "alternate": "026-028_ref.wav",
+      "alignment": 0.999894,
+      "alignment_margin": 0.202009,
+      "verified_reference": true,
+      "standard": {
+        "valid": 608,
+        "total": 623,
+        "harmonic": 2,
+        "score": 0.751541,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 618,
+        "total": 623,
+        "harmonic": "bank",
+        "score": 0.915557,
+        "error_s": -1.0,
+        "decision": "within_5s",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "022.wav",
+      "day": "020-025_ref.wav",
+      "alternate": "026-028_ref.wav",
+      "alignment": 0.999913,
+      "alignment_margin": 0.236286,
+      "verified_reference": true,
+      "standard": {
+        "valid": 656,
+        "total": 695,
+        "harmonic": 3,
+        "score": 0.222703,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 684,
+        "total": 695,
+        "harmonic": "bank",
+        "score": 0.921272,
+        "error_s": 3.0,
+        "decision": "within_5s",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "023.wav",
+      "day": "020-025_ref.wav",
+      "alternate": "026-028_ref.wav",
+      "alignment": 0.999678,
+      "alignment_margin": 0.20255,
+      "verified_reference": true,
+      "standard": {
+        "valid": 729,
+        "total": 744,
+        "harmonic": 2,
+        "score": 0.684937,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 742,
+        "total": 744,
+        "harmonic": "bank",
+        "score": 0.884447,
+        "error_s": -1.0,
+        "decision": "within_5s",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "024.wav",
+      "day": "020-025_ref.wav",
+      "alternate": "026-028_ref.wav",
+      "alignment": 0.983965,
+      "alignment_margin": 0.199258,
+      "verified_reference": true,
+      "standard": {
+        "valid": 477,
+        "total": 494,
+        "harmonic": 2,
+        "score": 0.644263,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 494,
+        "total": 494,
+        "harmonic": "bank",
+        "score": 0.827737,
+        "error_s": -1.0,
+        "decision": "within_5s",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "025.wav",
+      "day": "020-025_ref.wav",
+      "alternate": "026-028_ref.wav",
+      "alignment": 0.999743,
+      "alignment_margin": 0.235062,
+      "verified_reference": true,
+      "standard": {
+        "valid": 844,
+        "total": 856,
+        "harmonic": 2,
+        "score": 0.751925,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 856,
+        "total": 856,
+        "harmonic": "bank",
+        "score": 0.93229,
+        "error_s": -2.0,
+        "decision": "within_5s",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "026.wav",
+      "day": "026-028_ref.wav",
+      "alternate": "029_ref.wav",
+      "alignment": 0.999998,
+      "alignment_margin": 0.26571,
+      "verified_reference": true,
+      "standard": {
+        "valid": 269,
+        "total": 714,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 560,
+        "total": 714,
+        "harmonic": "bank",
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "027.wav",
+      "day": "026-028_ref.wav",
+      "alternate": "029_ref.wav",
+      "alignment": 0.960745,
+      "alignment_margin": 0.197192,
+      "verified_reference": true,
+      "standard": {
+        "valid": 475,
+        "total": 704,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 678,
+        "total": 704,
+        "harmonic": "bank",
+        "score": 0.575895,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "028.wav",
+      "day": "026-028_ref.wav",
+      "alternate": "029_ref.wav",
+      "alignment": 0.999856,
+      "alignment_margin": 0.249417,
+      "verified_reference": true,
+      "standard": {
+        "valid": 66,
+        "total": 564,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 405,
+        "total": 564,
+        "harmonic": "bank",
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "029.wav",
+      "day": "029_ref.wav",
+      "alternate": "030-033_ref.wav",
+      "alignment": 0.999965,
+      "alignment_margin": 0.268775,
+      "verified_reference": true,
+      "standard": {
+        "valid": 609,
+        "total": 679,
+        "harmonic": 2,
+        "score": 0.815896,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 654,
+        "total": 679,
+        "harmonic": "bank",
+        "score": 0.947605,
+        "error_s": 1.0,
+        "decision": "within_5s",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "030.wav",
+      "day": "030-033_ref.wav",
+      "alternate": "034-037_ref.wav",
+      "alignment": 0.999777,
+      "alignment_margin": 0.250351,
+      "verified_reference": true,
+      "standard": {
+        "valid": 220,
+        "total": 627,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 516,
+        "total": 627,
+        "harmonic": "bank",
+        "score": 0.452416,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "031.wav",
+      "day": "030-033_ref.wav",
+      "alternate": "034-037_ref.wav",
+      "alignment": 0.974541,
+      "alignment_margin": 0.24552,
+      "verified_reference": true,
+      "standard": {
+        "valid": 69,
+        "total": 644,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 441,
+        "total": 644,
+        "harmonic": "bank",
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "032.wav",
+      "day": "030-033_ref.wav",
+      "alternate": "034-037_ref.wav",
+      "alignment": 0.999933,
+      "alignment_margin": 0.285159,
+      "verified_reference": true,
+      "standard": {
+        "valid": 67,
+        "total": 645,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 326,
+        "total": 645,
+        "harmonic": "bank",
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "033.wav",
+      "day": "030-033_ref.wav",
+      "alternate": "034-037_ref.wav",
+      "alignment": 0.999954,
+      "alignment_margin": 0.348218,
+      "verified_reference": true,
+      "standard": {
+        "valid": 69,
+        "total": 824,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 426,
+        "total": 824,
+        "harmonic": "bank",
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "034.wav",
+      "day": "034-037_ref.wav",
+      "alternate": "038_ref.wav",
+      "alignment": 0.999985,
+      "alignment_margin": 0.206961,
+      "verified_reference": true,
+      "standard": {
+        "valid": 499,
+        "total": 653,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 615,
+        "total": 653,
+        "harmonic": "bank",
+        "score": 0.647988,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "035.wav",
+      "day": "034-037_ref.wav",
+      "alternate": "038_ref.wav",
+      "alignment": 0.999954,
+      "alignment_margin": 0.255526,
+      "verified_reference": true,
+      "standard": {
+        "valid": 256,
+        "total": 660,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 477,
+        "total": 660,
+        "harmonic": "bank",
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "036.wav",
+      "day": "034-037_ref.wav",
+      "alternate": "038_ref.wav",
+      "alignment": 0.999924,
+      "alignment_margin": 0.245721,
+      "verified_reference": true,
+      "standard": {
+        "valid": 358,
+        "total": 598,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 371,
+        "total": 598,
+        "harmonic": "bank",
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "037.wav",
+      "day": "034-037_ref.wav",
+      "alternate": "038_ref.wav",
+      "alignment": 0.933309,
+      "alignment_margin": 0.242653,
+      "verified_reference": true,
+      "standard": {
+        "valid": 244,
+        "total": 642,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 422,
+        "total": 642,
+        "harmonic": "bank",
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "038.wav",
+      "day": "038_ref.wav",
+      "alternate": "039-042_ref.wav",
+      "alignment": 1.0,
+      "alignment_margin": 0.41629,
+      "verified_reference": true,
+      "standard": {
+        "valid": 155,
+        "total": 948,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 902,
+        "total": 948,
+        "harmonic": "bank",
+        "score": 0.792065,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "039.wav",
+      "day": "039-042_ref.wav",
+      "alternate": "043-059_ref.wav",
+      "alignment": 0.998506,
+      "alignment_margin": 0.35699,
+      "verified_reference": true,
+      "standard": {
+        "valid": 283,
+        "total": 689,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 675,
+        "total": 689,
+        "harmonic": "bank",
+        "score": 0.418719,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "040.wav",
+      "day": "039-042_ref.wav",
+      "alternate": "043-059_ref.wav",
+      "alignment": 0.998724,
+      "alignment_margin": 0.232426,
+      "verified_reference": true,
+      "standard": {
+        "valid": 70,
+        "total": 616,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 607,
+        "total": 616,
+        "harmonic": "bank",
+        "score": 0.881727,
+        "error_s": 0.0,
+        "decision": "within_5s",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "041.wav",
+      "day": "039-042_ref.wav",
+      "alternate": "043-059_ref.wav",
+      "alignment": 0.998892,
+      "alignment_margin": 0.247334,
+      "verified_reference": true,
+      "standard": {
+        "valid": 114,
+        "total": 799,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 773,
+        "total": 799,
+        "harmonic": "bank",
+        "score": 0.632242,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    },
+    {
+      "clip": "042.wav",
+      "day": "039-042_ref.wav",
+      "alternate": "043-059_ref.wav",
+      "alignment": 0.99945,
+      "alignment_margin": 0.108756,
+      "verified_reference": true,
+      "standard": {
+        "valid": 109,
+        "total": 652,
+        "harmonic": 2,
+        "score": null,
+        "decision": "withheld",
+        "alternate_day_match": false
+      },
+      "bank": {
+        "valid": 641,
+        "total": 652,
+        "harmonic": "bank",
+        "score": 0.812275,
+        "decision": "withheld",
+        "alternate_day_match": false
+      }
+    }
+  ]
+}

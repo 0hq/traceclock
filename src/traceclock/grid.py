@@ -27,12 +27,14 @@ def compile_grid(paths, nominal, destination):
     return len(data)
 
 
-def match(paths, grid, nominal, device, destination, calibration=None):
+def match(paths, grid, nominal, device, destination, calibration=None, review_noisy=False):
     """Batch per-second ENF exports by duration. Each trace must have a seconds column."""
     from .enf import MIN_PAIRS, assess
 
     if destination.exists():
         raise ValueError(f"Refusing to replace {destination}")
+    if review_noisy and not calibration:
+        raise ValueError("--review-noisy requires --calibration")
     check_device(device)
     segments = reference(grid, nominal)
     if calibration:
@@ -63,18 +65,28 @@ def match(paths, grid, nominal, device, destination, calibration=None):
             groups[len(t)].append((i, t, y))
     for size, group in groups.items():
         ranked, n = search_many(segments, np.arange(size), [x[2] for x in group], device)
-        for (i, t, y), peaks in zip(group, ranked):
+        pending = []
+        for (i, t, y), peaks in zip(group, ranked, strict=True):
             corrected = [(score, stamp - t[0]) for score, stamp in peaks]
             assess(records[i], segments, t, y, corrected, n, calibration)
+            if review_noisy:
+                pending.append((records[i], t, y, corrected))
+        if pending:
+            from .noisy import review
+
+            review(segments, pending, device, calibration)
     fields = ["file", "status", "time", "score", "runner_up_score", "windows", "summary"]
 
     if calibration:
         fields.extend(["control_tail_fraction", "control_count"])
 
+    if review_noisy:
+        fields.extend(["review_only_time", "review_decision", "review_tail_fraction"])
+
     def record(p, res):
         detail = res["details"]
         stamp = res["candidates"][0]["time"] if res["candidates"] else ""
-        return [
+        row = [
             p,
             res["status"],
             stamp,
@@ -87,6 +99,12 @@ def match(paths, grid, nominal, device, destination, calibration=None):
             if calibration
             else []
         )
+
+        if review_noisy:
+            diag = detail.get("noisy_review", {})
+            gate = diag.get("filtered", {}).get("control_gate", {})
+            row.extend([diag.get("lead_time"), diag.get("decision"), gate.get("tail_fraction")])
+        return row
 
     with destination.open("x", encoding="utf-8", newline="") as f:
         import csv

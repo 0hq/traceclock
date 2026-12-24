@@ -32,24 +32,46 @@ For CUDA, set `device` to `cuda` or `cuda:0` in the step, or use `--model-device
 
 ## Aircraft preset
 
-Use `"preset": "aircraft"` instead of a label list. In each five-second window, take the highest of five aircraft-related scores and keep only its label when it reaches 0.01. Include the strongest wind or microphone wind-noise score for review. This deliberately broad screening threshold trades extra listening for fewer missed clips. A wind score is a competing clue and has no automatic veto. The optional `min_score` overrides the preset.
+Use `"preset": "aircraft"` instead of a label list. In each five-second window the model scores Aircraft, Aircraft engine, Jet engine, Helicopter and Fixed-wing aircraft, airplane. The broad screen keeps the strongest label if its score reaches 0.01. The CSV also records the stronger of Wind and Wind noise (microphone) as `wind_label` and `wind_score`.
+
+| CSV decision | Rule, evaluated from top to bottom | Where to look |
+| --- | --- | --- |
+| `wind_ambiguous` | Wind score equals or exceeds the aircraft score | CSV |
+| `weak` | Aircraft score is below 0.07 | CSV |
+| `priority` | Aircraft score reaches 0.07 and exceeds the wind score | CSV and up to ten top candidates in the report |
+
+**For the highest recall, inspect all CSV rows.** Starting in v0.4, only priority windows enter the report's candidate list. An `inconclusive` result can contain weak or wind-ambiguous cues. The summary and JSON details count each decision before limiting the preview. A custom `min_score` changes the broad screen cutoff. The priority cutoff is the larger of that value and 0.07. The cutoffs apply to the pinned model and preprocessing used below. The scores cannot be read as probabilities of a flyby.
 
 ### Measured tradeoff
 
-The [benchmark](../benchmarks/aircraft_review.py) uses eight categories from [Karol Piczak's ESC-50](https://github.com/karolpiczak/ESC-50/tree/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6). The dataset's fold assignments keep excerpts from a given source recording together. We used folds 1–3 for choosing a cutoff in 0.01 increments. We maximized recall subject to flagging no more than 5% of negatives on that development split, preferring the higher cutoff on ties. Folds 4 and 5 were then scored separately. No model weights were trained here.
+The [benchmark](../benchmarks/aircraft_review.py) uses five-second clips from [Karol Piczak's ESC-50](https://github.com/karolpiczak/ESC-50/tree/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6). Airplane and helicopter are the two positive categories. The original negatives are train, engine, rain, wind, siren and thunderstorm. The benchmark checks that no source recording occurs in multiple folds or categories.
 
-| Five-second clip test | Flagged aircraft | Missed aircraft | Incorrect flags | Rejected negatives |
+Both cutoffs were selected on folds 1–3 of these eight categories only. We maximized recall in 0.01 increments, preferring the higher cutoff on ties. The development false-positive budgets were 5% for the broad screen and 2% for priority with the wind rule. No model weights were trained. The benchmark reports the refitted cutoffs separately and evaluates the frozen package defaults on every split.
+
+| Clip set and policy | Aircraft flagged | Aircraft missed | False flags | Negatives rejected |
 | --- | ---: | ---: | ---: | ---: |
-| Development, selected 0.01 | 47 | 1 | 7 | 137 |
-| Held out, selected 0.01 | 30 | 2 | 6 | 90 |
-| Held out, 0.30 comparison | 13 | 19 | 0 | 96 |
+| Development, broad screen | 47 | 1 | 7 | 137 |
+| Development, priority | 42 | 6 | 2 | 142 |
+| Folds 4–5, broad screen | 30 | 2 | 6 | 90 |
+| Folds 4–5, priority | 23 | 9 | 1 | 95 |
 
-The 0.01 preset found 16/16 airplane clips and 14/16 helicopter clips. **Six of sixteen wind clips** also triggered it. None of the train, engine, rain, siren or thunderstorm clips did. The held-out false-positive rate of 6.25% exceeded the development target. This sample is small, curated and class-balanced. Performance in long continuous recordings and overlap with foundation-model training material are unknown. The 0.30 comparison uses five-second windows for both policies. It is not a test of ten-second general mode.
+Folds 4–5 had [previously been reported](../benchmarks/results/v0.3/aircraft.json). Their wind errors motivated this work, so the comparison reuses known test data. Of 16 wind clips, six passed the broad screen. Two were wind-ambiguous, three were weak and one still reached priority. The priority list also lost two airplane and five helicopter clips compared with the broad screen. Repeated excerpts can skew clip counts. Counting a source recording once if any of its excerpts was flagged, the broad screen found 21/22 aircraft sources and flagged 5/74 negatives. Priority found 19/22 and flagged 1/74.
 
-Reproduce the [measured counts](../benchmarks/results/v0.3/aircraft.json) using a separate local ESC-50 checkout at the revision above, subject to the dataset's terms. No audio or weights are distributed. The CPU run used Transformers 4.57.6, NumPy preprocessing and PyTorch 2.16.0.
+For a separate negative check, we reserved 160 clips across all five folds from four additional categories before running the frozen policy. These source recordings were excluded from cutoff selection. The broad screen flagged 48/160 and priority flagged 20/160. All 20 false priority flags came from household appliances, far exceeding the 2% development budget. They involved 19 of 104 source recordings. Check whether a vacuum cleaner, washing machine or similar local motor is audible before interpreting any aircraft cue. We kept both cutoffs unchanged.
+
+| Fresh negative category | Clips | Broad screen flags | Priority flags |
+| --- | ---: | ---: | ---: |
+| Vacuum cleaner | 40 | 29 | 12 |
+| Washing machine | 40 | 17 | 8 |
+| Chainsaw | 40 | 1 | 0 |
+| Sea waves | 40 | 1 | 0 |
+
+This small curated dataset cannot establish a false-alarm rate per hour. Overlap with model pretraining material is unknown. Before changing the cutoffs, collect independently labeled, continuous field recordings with wind and actual flybys together. Hold out entire sites and recorders. Measure missed flybys, wind errors and review time per recorded hour, including cases with no aircraft.
+
+Reproduce the [measured counts and error cases](../benchmarks/results/v0.4/aircraft.json) with a local ESC-50 checkout at the revision linked above, subject to the dataset's terms. No audio or weights are distributed. The CPU run used Transformers 4.57.6, NumPy preprocessing and PyTorch 2.16.0. Each split's audio digest hashes the concatenation of binary SHA-256 file digests in metadata order. Omit `--challenge` to score only the original eight categories.
 
 ```sh
-python benchmarks/aircraft_review.py /path/to/ESC-50 models/sounds
+OMP_NUM_THREADS=3 python benchmarks/aircraft_review.py /path/to/ESC-50 models/sounds --challenge
 ```
 
 ### CUDA reproducibility

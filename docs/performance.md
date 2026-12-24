@@ -58,3 +58,18 @@ A [separate control](../benchmarks/withheld.py) chooses 32 disjoint two-minute i
 | First day removed | 0 | 0 | 32 |
 
 CPU and GPU agreed on all 64 decisions and on both scores rounded to six decimals. The two inconclusive positives had an alternative within the 0.08 margin. With the day removed, the strongest wrong-day score still reached **0.936**. A high peak alone can mislead. The controls reuse recorded grid observations and model simple measurement errors. They cannot establish accuracy on real microphones, videos or unknown grids. See [a broadcast example](sync-performance.md#comparing-broadcast-copies) where time transfer worked but grid dating was inconclusive.
+
+## Missing observations shared across traces
+
+The v0.4 tensor backend groups identical gap patterns within each batch. Each distinct pattern needs one set of reference means and variances per tile. The lag-four changes have their own masks because a change needs two observations. Every trace retains its own numerator and query power. Tests compare both peaks, including boundary positions, with independent CPU searches.
+
+For a local CPU check, we took 16 consecutive 115-sample slices beginning at indices 0, 200, …, 3000 of the March archive and ran `search_many` with three OpenMP threads and PyTorch 2.16.0. The table shows the median of three warm searches after one warmup. These are development-machine timings, with no dedicated resource reservation.
+
+| Gap pattern | Before | After |
+| --- | ---: | ---: |
+| Eight blanks starting at row 9 on every trace, zero-based | 1.617 s | 0.690 s |
+| Same blanks on alternating traces | 1.681 s | 0.974 s |
+| Eight blanks at a different position on every trace | 1.504 s | 1.456 s |
+| No blanks | 0.605 s | 0.602 s |
+
+Expect the largest savings when masks repeat. The small differences on dense or unique masks may be timing noise. The [GPU benchmark](../src/traceclock/bench.py) includes a mixture of complete traces and one repeated gap pattern.

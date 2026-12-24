@@ -106,7 +106,23 @@ def _peaks(a):
     return [(float(a[i]), int(i)) for i in positions if a[i] > 0]
 
 
-def _query_spectrum(queries, dense, length):
+def _mask_indices(valid, device):
+    """Compute each repeated gap pattern's window energy just once per tile."""
+    if valid.all():
+        return None
+    keys = np.packbits(valid, axis=1)
+    _, first, restore = np.unique(keys, axis=0, return_index=True, return_inverse=True)
+    if len(first) == len(keys):
+        return (None, None)
+    import torch
+
+    return (
+        torch.as_tensor(first, device=device),
+        torch.as_tensor(restore.reshape(-1), device=device),
+    )
+
+
+def _query_spectrum(queries, indices, length):
     import torch
 
     valid = torch.isfinite(queries)
@@ -114,7 +130,12 @@ def _query_spectrum(queries, dense, length):
     count = valid.sum(1, keepdim=True).clamp_min(1)
     q = torch.where(valid, q - q.sum(1, keepdim=True) / count, 0.0)
     qspec = torch.fft.rfft(q, n=length).conj()
-    mask = None if dense else torch.fft.rfft(valid.to(torch.float64), n=length).conj()
+    mask = None
+    if indices is not None:
+        first, restore = indices
+        compact = valid if first is None else valid.index_select(0, first)
+        sizes = count if first is None else count.index_select(0, first)
+        mask = (torch.fft.rfft(compact.to(torch.float64), n=length).conj(), sizes, restore)
     return queries.shape[1], count, q.square().sum(1, keepdim=True), qspec, mask
 
 
@@ -139,7 +160,11 @@ def _torch_scores(ref, spectrum, length):
         energy = window(x * x) - window(x).square() / m
     else:
         # Arbitrary gaps require weighted local means and sums of squares.
-        energy = inv(torch.fft.rfft(x * x, n=length) * mask) - inv(freq * mask).square() / count
+        spectrum_mask, sizes, restore = mask
+        energy = inv(torch.fft.rfft(x * x, n=length) * spectrum_mask)
+        energy.sub_(inv(freq * spectrum_mask).square() / sizes)
+        if restore is not None and len(energy) > 1:
+            energy = energy.index_select(0, restore)
     den = (energy.clamp_min(0) * power).sqrt()
     good = (energy > count * 1.0e-6) & (power > count * 1e-24)
     return torch.where(good, numerator / den, 0.0).clamp_(-1.0, 1.0)
@@ -151,7 +176,9 @@ def _tensor_blocks(segment, queries, device, block):
     target = "cpu" if device == "torch-cpu" else device
     q = torch.as_tensor(queries, dtype=torch.float64, device=target)
     width = q.shape[1]
-    dense = bool(np.isfinite(queries).all())
+    valid = np.isfinite(queries)
+    raw_masks = _mask_indices(valid, target)
+    diff_masks = _mask_indices(valid[:, _LAG:] & valid[:, :-_LAG], target)
     # Leave room for the query overlap inside a power-of-two FFT.
     if block == _BLOCK:
         if target != "cpu":
@@ -178,8 +205,8 @@ def _tensor_blocks(segment, queries, device, block):
         # Reuse the query FFTs and masks while working through the archive.
         length = 1 << (len(x) - 1).bit_length()
         if length != previous_length:
-            raw_spec = _query_spectrum(q, dense, length)
-            diff_spec = _query_spectrum(change, dense, length)
+            raw_spec = _query_spectrum(q, raw_masks, length)
+            diff_spec = _query_spectrum(change, diff_masks, length)
             previous_length = length
         rank = _torch_scores(x, raw_spec, length)
         rank.add_(_torch_scores(delta, diff_spec, length)).mul_(0.5)

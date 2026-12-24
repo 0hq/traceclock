@@ -11,6 +11,8 @@ from .core import result
 
 _MAX_LINES = 128
 _MAX_CONTOURS = 1000
+_MIN_CHAR = 0.35
+_MIN_DIGIT = 0.90
 
 
 def _load(directory):
@@ -105,7 +107,7 @@ def _detect(net, page, long_side):
     return sorted(boxes, key=lambda p: (float(p[0][:, 1].min()), float(p[0][:, 0].min())))
 
 
-def _recognize(net, page, poly, labels):
+def _recognize(net, page, poly, labels, sharpen=False):
     widths = np.linalg.norm(poly - np.roll(poly, -1, axis=0), axis=1)
     w, h = max(widths[::2]), max(widths[1::2])
     scaled = int(np.ceil(48 * w / max(h, 1)))
@@ -116,6 +118,9 @@ def _recognize(net, page, poly, labels):
     line = cv.warpPerspective(
         page, transform, (scaled, 48), flags=cv.INTER_CUBIC, borderMode=cv.BORDER_REPLICATE
     )
+    if sharpen:
+        # Test local contrast sensitivity on a bounded copy. Never replace the source crop.
+        line = cv.addWeighted(line, 2, cv.GaussianBlur(line, (0, 0), 3), -1, 0)
     padded = np.zeros((48, max(scaled, 320), 3), np.float32)
     padded[:, :scaled] = line.astype(np.float32) / 127.5 - 1
     return _decode(_infer(net, padded), labels)
@@ -125,6 +130,8 @@ def _decode(predictions, labels):
     if predictions.ndim != 3 or predictions.shape[0] != 1 or predictions.shape[-1] != len(labels):
         raise ValueError("Unexpected recognizer output dimensions")
     probs = predictions[0]
+    if not np.allclose(probs.sum(axis=1), 1.0, rtol=1e-4):
+        raise ValueError("Invalid recognizer probability mass")
     indices = np.argmax(probs, axis=1)
     # Greedy CTC decoding. Adjacent repeated characters must have a separating blank.
     keep = (indices != 0) & (indices != np.roll(indices, 1))
@@ -143,19 +150,51 @@ def _save(output, name, image):
     return name
 
 
+def _digit_score(text, scores):
+    return min((s for c, s in zip(text, scores) if c.isdigit()), default=None)
+
+
+def _withheld_reason(checks, digit, threshold):
+    if not checks:
+        return "low score or empty reading"
+    for check in checks:
+        if not check["agrees"]:
+            return f"{check['kind']} disagreement"
+        if check["mean"] < threshold or check["weakest"] < _MIN_CHAR:
+            return f"low {check['kind']} score"
+    for score in [digit, *(check["lowest_digit_score"] for check in checks)]:
+        if score is not None and score < _MIN_DIGIT:
+            return "low digit score"
+    return None
+
+
 def _review(rec, page, poly, labels, threshold):
     text, score, weakest, per_char = _recognize(rec, page, poly, labels)
-    # An unstable reading can carry a very high mean character score.
-    # Two extra passes vary the crop without adding information to it.
-    show = bool(text.strip() and score >= threshold and weakest >= 0.35)
+    digit = _digit_score(text, per_char)
     checks = []
-    if show:
+
+    def check(kind, factor, reading):
+        other, mean, low, scores = reading
+        checks.append(
+            dict(
+                kind=kind,
+                scale=factor,
+                agrees=text == other,
+                mean=mean,
+                weakest=low,
+                lowest_digit_score=_digit_score(other, scores),
+            )
+        )
+
+    if text.strip() and score >= threshold and weakest >= _MIN_CHAR:
         center = (poly + poly[::-1]) * 0.5
         for factor in (0.94, 1.06):
             alt = center + factor * (poly - center)
-            other, mean, low, _ = _recognize(rec, page, alt, labels)
-            checks.append(dict(scale=factor, agrees=text == other, mean=mean, weakest=low))
-            show = show and text == other and mean >= threshold and low >= 0.35
+            check("crop", factor, _recognize(rec, page, alt, labels))
+        # Contrast is a veto only. Never substitute the sharpened reading.
+        if digit is not None and _withheld_reason(checks, digit, threshold) is None:
+            check("contrast", 1.0, _recognize(rec, page, poly, labels, sharpen=True))
+    show = _withheld_reason(checks, digit, threshold) is None
     return text, score, weakest, per_char, show, checks
 
 
@@ -185,6 +224,7 @@ def run(path, options, out):
             raise ValueError("Excessive overlapping OCR regions. Supply a smaller page region")
         file = _save(out, f"crop-{i:03d}.png", page[y : y + h, x : x + w])
         files.append(file)
+        digit = _digit_score(text, per_char)
         row = dict(
             region=i,
             crop=file,
@@ -194,6 +234,8 @@ def run(path, options, out):
             recognition_score=score,
             crop_checks=checks,
             lowest_character_score=weakest,
+            lowest_digit_score=digit,
+            withheld_reason=_withheld_reason(checks, digit, threshold),
             suggestion=text if show else None,
             character_scores=per_char if show else [],
         )
@@ -221,7 +263,8 @@ def run(path, options, out):
         onnxruntime=version,
         provider="CPUExecutionProvider",
         min_score=threshold,
-        min_character_score=0.35,
+        min_character_score=_MIN_CHAR,
+        min_digit_score=_MIN_DIGIT,
         long_side=long_side,
         detected=len(rows),
         suggested=accepted,

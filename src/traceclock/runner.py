@@ -228,7 +228,9 @@ def run_case(case, output):
         try:
             path = resolve(job["input"])
             opts = dict(job.get("options", {}))
-            for field in ("reference", "calibration", "model_dir"):
+            if str(opts.get("embedding_cache", "")).startswith("@"):
+                raise ValueError("embedding_cache must be a local index file")
+            for field in ("reference", "calibration", "model_dir", "embedding_cache"):
                 if field in opts:
                     opts[field] = resolve(opts[field])
             if "reference" in opts and opts["reference"].is_file():

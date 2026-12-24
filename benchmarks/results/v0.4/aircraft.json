@@ -1,0 +1,964 @@
+{
+  "backend": {
+    "device": "cpu",
+    "torch_version": "2.16.0",
+    "transformers": "4.57.6",
+    "feature_extractor": "numpy",
+    "weights_sha256": "ae0c1e2ad4e1381d851fa9bf298ba13ebc9c5a914cdee2dbe427a6583869924d",
+    "empty_mel_filters": 1,
+    "inference_mode": "batched"
+  },
+  "dataset": "ESC-50@33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6",
+  "metadata_sha256": "ca660da60191a97de289983a05821c9382d852a38a2ba8428980816b68cf6246",
+  "labels": [
+    "Aircraft",
+    "Aircraft engine",
+    "Jet engine",
+    "Helicopter",
+    "Fixed-wing aircraft, airplane"
+  ],
+  "wind_labels": [
+    "Wind",
+    "Wind noise (microphone)"
+  ],
+  "screen_cutoff": 0.01,
+  "priority_cutoff": 0.07,
+  "priority_requires": "score > wind_score",
+  "development_fit": {
+    "screen": 0.01,
+    "priority": 0.07
+  },
+  "development": {
+    "audio_digest_sha256": "339c92c19fe54ee5ff69d1fd6616d40dd3c148bf97051cf2a16ce4575e973c8a",
+    "screen": {
+      "true_positive": 47,
+      "false_positive": 7,
+      "false_negative": 1,
+      "true_negative": 137
+    },
+    "priority": {
+      "true_positive": 42,
+      "false_positive": 2,
+      "false_negative": 6,
+      "true_negative": 142
+    },
+    "source_any_screen": {
+      "true_positive": 25,
+      "false_positive": 7,
+      "false_negative": 0,
+      "true_negative": 97
+    },
+    "source_any_priority": {
+      "true_positive": 21,
+      "false_positive": 2,
+      "false_negative": 4,
+      "true_negative": 102
+    },
+    "decisions_by_category": {
+      "airplane": {
+        "priority": 19,
+        "weak": 4,
+        "wind_ambiguous": 1
+      },
+      "engine": {
+        "below_screen": 23,
+        "priority": 1
+      },
+      "helicopter": {
+        "priority": 23,
+        "below_screen": 1
+      },
+      "rain": {
+        "below_screen": 22,
+        "wind_ambiguous": 2
+      },
+      "siren": {
+        "below_screen": 24
+      },
+      "thunderstorm": {
+        "below_screen": 24
+      },
+      "train": {
+        "below_screen": 24
+      },
+      "wind": {
+        "below_screen": 20,
+        "priority": 1,
+        "wind_ambiguous": 1,
+        "weak": 2
+      }
+    },
+    "review": [
+      {
+        "filename": "1-29532-A-16.wav",
+        "source": "29532",
+        "category": "wind",
+        "label": "Jet engine",
+        "score": 0.11828484386205673,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0021289223805069923,
+        "decision": "priority"
+      },
+      {
+        "filename": "1-36929-A-47.wav",
+        "source": "36929",
+        "category": "airplane",
+        "label": "Aircraft",
+        "score": 0.010311638936400414,
+        "wind_label": "Wind",
+        "wind_score": 0.005536624230444431,
+        "decision": "weak"
+      },
+      {
+        "filename": "1-50454-A-44.wav",
+        "source": "50454",
+        "category": "engine",
+        "label": "Helicopter",
+        "score": 0.3606017529964447,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0035577304661273956,
+        "decision": "priority"
+      },
+      {
+        "filename": "2-104952-B-16.wav",
+        "source": "104952",
+        "category": "wind",
+        "label": "Fixed-wing aircraft, airplane",
+        "score": 0.024616442620754242,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0851755142211914,
+        "decision": "wind_ambiguous"
+      },
+      {
+        "filename": "2-109371-D-16.wav",
+        "source": "109371",
+        "category": "wind",
+        "label": "Aircraft",
+        "score": 0.0395355187356472,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.009765276685357094,
+        "decision": "weak"
+      },
+      {
+        "filename": "2-160888-A-47.wav",
+        "source": "160888",
+        "category": "airplane",
+        "label": "Aircraft",
+        "score": 0.017437990754842758,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.018751995638012886,
+        "decision": "wind_ambiguous"
+      },
+      {
+        "filename": "2-78799-A-47.wav",
+        "source": "78799",
+        "category": "airplane",
+        "label": "Aircraft",
+        "score": 0.017070861533284187,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0033120682928711176,
+        "decision": "weak"
+      },
+      {
+        "filename": "3-117504-A-16.wav",
+        "source": "117504",
+        "category": "wind",
+        "label": "Aircraft",
+        "score": 0.011327037587761879,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.004950355272740126,
+        "decision": "weak"
+      },
+      {
+        "filename": "3-128512-A-47.wav",
+        "source": "128512",
+        "category": "airplane",
+        "label": "Aircraft",
+        "score": 0.022211924195289612,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.004307145718485117,
+        "decision": "weak"
+      },
+      {
+        "filename": "3-128512-B-47.wav",
+        "source": "128512",
+        "category": "airplane",
+        "label": "Aircraft",
+        "score": 0.016228560358285904,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.009166265837848186,
+        "decision": "weak"
+      },
+      {
+        "filename": "3-140774-A-10.wav",
+        "source": "140774",
+        "category": "rain",
+        "label": "Helicopter",
+        "score": 0.0109225083142519,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.022956671193242073,
+        "decision": "wind_ambiguous"
+      },
+      {
+        "filename": "3-143929-A-10.wav",
+        "source": "143929",
+        "category": "rain",
+        "label": "Aircraft",
+        "score": 0.01008418295532465,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.01069649774581194,
+        "decision": "wind_ambiguous"
+      },
+      {
+        "filename": "3-150979-C-40.wav",
+        "source": "150979",
+        "category": "helicopter",
+        "label": "Aircraft",
+        "score": 0.007887774147093296,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.007515405770391226,
+        "decision": "below_screen"
+      }
+    ]
+  },
+  "reused_holdout": {
+    "audio_digest_sha256": "289d319c2675b8e57b6e29bd6d359cf9d6fc8854f97673a501b72d6ab7cabea2",
+    "screen": {
+      "true_positive": 30,
+      "false_positive": 6,
+      "false_negative": 2,
+      "true_negative": 90
+    },
+    "priority": {
+      "true_positive": 23,
+      "false_positive": 1,
+      "false_negative": 9,
+      "true_negative": 95
+    },
+    "source_any_screen": {
+      "true_positive": 21,
+      "false_positive": 5,
+      "false_negative": 1,
+      "true_negative": 69
+    },
+    "source_any_priority": {
+      "true_positive": 19,
+      "false_positive": 1,
+      "false_negative": 3,
+      "true_negative": 73
+    },
+    "decisions_by_category": {
+      "airplane": {
+        "priority": 14,
+        "weak": 2
+      },
+      "engine": {
+        "below_screen": 16
+      },
+      "helicopter": {
+        "priority": 9,
+        "weak": 5,
+        "below_screen": 2
+      },
+      "rain": {
+        "below_screen": 16
+      },
+      "siren": {
+        "below_screen": 16
+      },
+      "thunderstorm": {
+        "below_screen": 16
+      },
+      "train": {
+        "below_screen": 16
+      },
+      "wind": {
+        "below_screen": 10,
+        "weak": 3,
+        "wind_ambiguous": 2,
+        "priority": 1
+      }
+    },
+    "review": [
+      {
+        "filename": "4-163606-A-16.wav",
+        "source": "163606",
+        "category": "wind",
+        "label": "Fixed-wing aircraft, airplane",
+        "score": 0.014357563108205795,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.012864753603935242,
+        "decision": "weak"
+      },
+      {
+        "filename": "4-163609-A-16.wav",
+        "source": "163609",
+        "category": "wind",
+        "label": "Aircraft",
+        "score": 0.011312457732856274,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.04037598520517349,
+        "decision": "wind_ambiguous"
+      },
+      {
+        "filename": "4-175000-B-40.wav",
+        "source": "175000",
+        "category": "helicopter",
+        "label": "Helicopter",
+        "score": 0.03731150180101395,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.004355561453849077,
+        "decision": "weak"
+      },
+      {
+        "filename": "4-175000-C-40.wav",
+        "source": "175000",
+        "category": "helicopter",
+        "label": "Helicopter",
+        "score": 0.05363241210579872,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.00441379752010107,
+        "decision": "weak"
+      },
+      {
+        "filename": "4-193480-B-40.wav",
+        "source": "193480",
+        "category": "helicopter",
+        "label": "Helicopter",
+        "score": 0.016041049733757973,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.006484195124357939,
+        "decision": "weak"
+      },
+      {
+        "filename": "5-117773-A-16.wav",
+        "source": "117773",
+        "category": "wind",
+        "label": "Aircraft",
+        "score": 0.1712489277124405,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.010609999299049377,
+        "decision": "priority"
+      },
+      {
+        "filename": "5-157204-A-16.wav",
+        "source": "157204",
+        "category": "wind",
+        "label": "Jet engine",
+        "score": 0.018467264249920845,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0054054101929068565,
+        "decision": "weak"
+      },
+      {
+        "filename": "5-157204-B-16.wav",
+        "source": "157204",
+        "category": "wind",
+        "label": "Jet engine",
+        "score": 0.023285476490855217,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.007010092493146658,
+        "decision": "weak"
+      },
+      {
+        "filename": "5-177957-A-40.wav",
+        "source": "177957",
+        "category": "helicopter",
+        "label": "Aircraft",
+        "score": 0.01137956976890564,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0016777527052909136,
+        "decision": "weak"
+      },
+      {
+        "filename": "5-177957-B-40.wav",
+        "source": "177957",
+        "category": "helicopter",
+        "label": "Aircraft",
+        "score": 0.008611349388957024,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0011307460954412818,
+        "decision": "below_screen"
+      },
+      {
+        "filename": "5-177957-E-40.wav",
+        "source": "177957",
+        "category": "helicopter",
+        "label": "Helicopter",
+        "score": 0.049816496670246124,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0013844253262504935,
+        "decision": "weak"
+      },
+      {
+        "filename": "5-215445-A-47.wav",
+        "source": "215445",
+        "category": "airplane",
+        "label": "Aircraft",
+        "score": 0.03182993829250336,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.007714586798101664,
+        "decision": "weak"
+      },
+      {
+        "filename": "5-215449-A-47.wav",
+        "source": "215449",
+        "category": "airplane",
+        "label": "Aircraft",
+        "score": 0.017543938010931015,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.001648273435421288,
+        "decision": "weak"
+      },
+      {
+        "filename": "5-217186-A-16.wav",
+        "source": "217186",
+        "category": "wind",
+        "label": "Fixed-wing aircraft, airplane",
+        "score": 0.014124698005616665,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.020176997408270836,
+        "decision": "wind_ambiguous"
+      },
+      {
+        "filename": "5-220955-A-40.wav",
+        "source": "220955",
+        "category": "helicopter",
+        "label": "Aircraft",
+        "score": 0.003875856753438711,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0014000101946294308,
+        "decision": "below_screen"
+      }
+    ]
+  },
+  "new_negatives": {
+    "audio_digest_sha256": "998bcc178f2b181bde5834ae2bfa0a4b6259cb7b8ba938cce4357857d7dd1a28",
+    "screen": {
+      "true_positive": 0,
+      "false_positive": 48,
+      "false_negative": 0,
+      "true_negative": 112
+    },
+    "priority": {
+      "true_positive": 0,
+      "false_positive": 20,
+      "false_negative": 0,
+      "true_negative": 140
+    },
+    "source_any_screen": {
+      "true_positive": 0,
+      "false_positive": 36,
+      "false_negative": 0,
+      "true_negative": 68
+    },
+    "source_any_priority": {
+      "true_positive": 0,
+      "false_positive": 19,
+      "false_negative": 0,
+      "true_negative": 85
+    },
+    "decisions_by_category": {
+      "chainsaw": {
+        "below_screen": 39,
+        "weak": 1
+      },
+      "sea_waves": {
+        "below_screen": 39,
+        "wind_ambiguous": 1
+      },
+      "vacuum_cleaner": {
+        "weak": 17,
+        "priority": 12,
+        "below_screen": 11
+      },
+      "washing_machine": {
+        "weak": 9,
+        "below_screen": 23,
+        "priority": 8
+      }
+    },
+    "review": [
+      {
+        "filename": "1-100210-A-36.wav",
+        "source": "100210",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.06819401681423187,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0016077888431027532,
+        "decision": "weak"
+      },
+      {
+        "filename": "1-100210-B-36.wav",
+        "source": "100210",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.4326772391796112,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0006714723422192037,
+        "decision": "priority"
+      },
+      {
+        "filename": "1-19872-A-36.wav",
+        "source": "19872",
+        "category": "vacuum_cleaner",
+        "label": "Helicopter",
+        "score": 0.039797984063625336,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0010696526151150465,
+        "decision": "weak"
+      },
+      {
+        "filename": "1-19872-B-36.wav",
+        "source": "19872",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.034593816846609116,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.000499052694067359,
+        "decision": "weak"
+      },
+      {
+        "filename": "1-21896-A-35.wav",
+        "source": "21896",
+        "category": "washing_machine",
+        "label": "Jet engine",
+        "score": 0.010622606612741947,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0005236736033111811,
+        "decision": "weak"
+      },
+      {
+        "filename": "1-23996-B-35.wav",
+        "source": "23996",
+        "category": "washing_machine",
+        "label": "Jet engine",
+        "score": 0.2783835828304291,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0011183012975379825,
+        "decision": "priority"
+      },
+      {
+        "filename": "1-27166-A-35.wav",
+        "source": "27166",
+        "category": "washing_machine",
+        "label": "Jet engine",
+        "score": 0.42913833260536194,
+        "wind_label": "Wind",
+        "wind_score": 0.00020759906328748912,
+        "decision": "priority"
+      },
+      {
+        "filename": "1-46744-A-36.wav",
+        "source": "46744",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.014063461683690548,
+        "wind_label": "Wind",
+        "wind_score": 0.0004441008495632559,
+        "decision": "weak"
+      },
+      {
+        "filename": "2-102567-A-35.wav",
+        "source": "102567",
+        "category": "washing_machine",
+        "label": "Jet engine",
+        "score": 0.137944757938385,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.00042622393812052906,
+        "decision": "priority"
+      },
+      {
+        "filename": "2-102567-B-35.wav",
+        "source": "102567",
+        "category": "washing_machine",
+        "label": "Jet engine",
+        "score": 0.014544686302542686,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0002971086069010198,
+        "decision": "weak"
+      },
+      {
+        "filename": "2-102567-C-35.wav",
+        "source": "102567",
+        "category": "washing_machine",
+        "label": "Jet engine",
+        "score": 0.0379009023308754,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0005384580581448972,
+        "decision": "weak"
+      },
+      {
+        "filename": "2-102567-D-35.wav",
+        "source": "102567",
+        "category": "washing_machine",
+        "label": "Jet engine",
+        "score": 0.20957118272781372,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0002747565449681133,
+        "decision": "priority"
+      },
+      {
+        "filename": "2-106072-A-36.wav",
+        "source": "106072",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.2853512167930603,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.00017417558410670608,
+        "decision": "priority"
+      },
+      {
+        "filename": "2-106073-A-36.wav",
+        "source": "106073",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.0397660993039608,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0007235900266095996,
+        "decision": "weak"
+      },
+      {
+        "filename": "2-141681-A-36.wav",
+        "source": "141681",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.06760548800230026,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0028886329382658005,
+        "decision": "weak"
+      },
+      {
+        "filename": "2-141681-B-36.wav",
+        "source": "141681",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.19112521409988403,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0009468704229220748,
+        "decision": "priority"
+      },
+      {
+        "filename": "2-141682-A-36.wav",
+        "source": "141682",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.03458100184798241,
+        "wind_label": "Wind",
+        "wind_score": 0.00020342155767139047,
+        "decision": "weak"
+      },
+      {
+        "filename": "2-141682-B-36.wav",
+        "source": "141682",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.10639255493879318,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0008931928314268589,
+        "decision": "priority"
+      },
+      {
+        "filename": "2-59241-A-35.wav",
+        "source": "59241",
+        "category": "washing_machine",
+        "label": "Aircraft",
+        "score": 0.0291614793241024,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0006312344339676201,
+        "decision": "weak"
+      },
+      {
+        "filename": "2-68391-B-41.wav",
+        "source": "68391",
+        "category": "chainsaw",
+        "label": "Helicopter",
+        "score": 0.01339971274137497,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0008554033120162785,
+        "decision": "weak"
+      },
+      {
+        "filename": "3-144827-A-11.wav",
+        "source": "144827",
+        "category": "sea_waves",
+        "label": "Aircraft",
+        "score": 0.019129198044538498,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.047872744500637054,
+        "decision": "wind_ambiguous"
+      },
+      {
+        "filename": "3-152020-B-36.wav",
+        "source": "152020",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.05413039028644562,
+        "wind_label": "Wind",
+        "wind_score": 0.0006207065307535231,
+        "decision": "weak"
+      },
+      {
+        "filename": "3-156391-A-35.wav",
+        "source": "156391",
+        "category": "washing_machine",
+        "label": "Jet engine",
+        "score": 0.010353093035519123,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0007548403227701783,
+        "decision": "weak"
+      },
+      {
+        "filename": "3-156393-A-35.wav",
+        "source": "156393",
+        "category": "washing_machine",
+        "label": "Helicopter",
+        "score": 0.3461047410964966,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.002094899769872427,
+        "decision": "priority"
+      },
+      {
+        "filename": "3-159346-A-36.wav",
+        "source": "159346",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.045204877853393555,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0029534019995480776,
+        "decision": "weak"
+      },
+      {
+        "filename": "3-159346-B-36.wav",
+        "source": "159346",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.08367764204740524,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.000610469258390367,
+        "decision": "priority"
+      },
+      {
+        "filename": "3-159347-A-36.wav",
+        "source": "159347",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.0983094871044159,
+        "wind_label": "Wind",
+        "wind_score": 0.0010155022609978914,
+        "decision": "priority"
+      },
+      {
+        "filename": "3-159347-B-36.wav",
+        "source": "159347",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.05578426271677017,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.00049528235103935,
+        "decision": "weak"
+      },
+      {
+        "filename": "3-159348-A-36.wav",
+        "source": "159348",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.26866570115089417,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0011945553123950958,
+        "decision": "priority"
+      },
+      {
+        "filename": "4-146200-A-36.wav",
+        "source": "146200",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.07116980850696564,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0009202645742334425,
+        "decision": "priority"
+      },
+      {
+        "filename": "4-172732-A-36.wav",
+        "source": "172732",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.023829249665141106,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0006509104860015213,
+        "decision": "weak"
+      },
+      {
+        "filename": "4-172733-A-36.wav",
+        "source": "172733",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.05890139192342758,
+        "wind_label": "Wind",
+        "wind_score": 0.0010879910551011562,
+        "decision": "weak"
+      },
+      {
+        "filename": "4-172734-A-36.wav",
+        "source": "172734",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.06892631947994232,
+        "wind_label": "Wind",
+        "wind_score": 0.0002637000288814306,
+        "decision": "weak"
+      },
+      {
+        "filename": "4-172736-A-36.wav",
+        "source": "172736",
+        "category": "vacuum_cleaner",
+        "label": "Aircraft",
+        "score": 0.062138888984918594,
+        "wind_label": "Wind",
+        "wind_score": 0.003779063234105706,
+        "decision": "weak"
+      },
+      {
+        "filename": "4-172736-B-36.wav",
+        "source": "172736",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.01108789723366499,
+        "wind_label": "Wind",
+        "wind_score": 0.0008775480673648417,
+        "decision": "weak"
+      },
+      {
+        "filename": "4-181999-A-36.wav",
+        "source": "181999",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.6852119565010071,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0005190146621316671,
+        "decision": "priority"
+      },
+      {
+        "filename": "4-218199-C-35.wav",
+        "source": "218199",
+        "category": "washing_machine",
+        "label": "Jet engine",
+        "score": 0.05482702702283859,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0013280735583975911,
+        "decision": "weak"
+      },
+      {
+        "filename": "4-218199-D-35.wav",
+        "source": "218199",
+        "category": "washing_machine",
+        "label": "Jet engine",
+        "score": 0.1467917263507843,
+        "wind_label": "Wind",
+        "wind_score": 0.00047704033204354346,
+        "decision": "priority"
+      },
+      {
+        "filename": "5-141683-A-35.wav",
+        "source": "141683",
+        "category": "washing_machine",
+        "label": "Aircraft",
+        "score": 0.02636546827852726,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.001374606043100357,
+        "decision": "weak"
+      },
+      {
+        "filename": "5-182007-A-36.wav",
+        "source": "182007",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.2521198093891144,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0020899393130093813,
+        "decision": "priority"
+      },
+      {
+        "filename": "5-182010-A-36.wav",
+        "source": "182010",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.8109214901924133,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.00046930319513194263,
+        "decision": "priority"
+      },
+      {
+        "filename": "5-182012-A-36.wav",
+        "source": "182012",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.3373068571090698,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.00026894782786257565,
+        "decision": "priority"
+      },
+      {
+        "filename": "5-188365-A-36.wav",
+        "source": "188365",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.034531302750110626,
+        "wind_label": "Wind",
+        "wind_score": 0.0002882272528950125,
+        "decision": "weak"
+      },
+      {
+        "filename": "5-207811-A-35.wav",
+        "source": "207811",
+        "category": "washing_machine",
+        "label": "Aircraft",
+        "score": 0.01615937612950802,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.005407602526247501,
+        "decision": "weak"
+      },
+      {
+        "filename": "5-207811-B-35.wav",
+        "source": "207811",
+        "category": "washing_machine",
+        "label": "Jet engine",
+        "score": 0.4713495671749115,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.00032435698085464537,
+        "decision": "priority"
+      },
+      {
+        "filename": "5-238021-A-35.wav",
+        "source": "238021",
+        "category": "washing_machine",
+        "label": "Jet engine",
+        "score": 0.14857320487499237,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.0009742415859363973,
+        "decision": "priority"
+      },
+      {
+        "filename": "5-260875-A-35.wav",
+        "source": "260875",
+        "category": "washing_machine",
+        "label": "Aircraft",
+        "score": 0.045351166278123856,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.003386495402082801,
+        "decision": "weak"
+      },
+      {
+        "filename": "5-263902-A-36.wav",
+        "source": "263902",
+        "category": "vacuum_cleaner",
+        "label": "Jet engine",
+        "score": 0.03319813311100006,
+        "wind_label": "Wind noise (microphone)",
+        "wind_score": 0.00021260720677673817,
+        "decision": "weak"
+      }
+    ]
+  }
+}
