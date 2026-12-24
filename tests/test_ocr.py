@@ -156,6 +156,29 @@ def test_real_ocr(condition, tmp_path):
         if condition == "skew":
             # Include only this generated fixture in diagnostics, never user documents.
             print("Skewed raster SHA-256", hashlib.sha256(page.tobytes()).hexdigest())
+            # Replay the same two detector outputs on every CPU. A width of
+            # 285.31 pixels previously became 286 and destabilized a digit.
+            _, rec, labels, _ = ocr._load(directory)
+            pixels = ocr._page(source)
+            for coords in [
+                [
+                    [22.233124, 380.22113],
+                    [451.81311, 410.3518],
+                    [447.17618, 478.54373],
+                    [17.59619, 448.41306],
+                ],
+                [
+                    [22.105042, 380.1245],
+                    [451.93307, 409.97366],
+                    [447.31387, 478.5852],
+                    [17.48584, 448.73602],
+                ],
+            ]:
+                text, _, _, _, show, checks = ocr._review(
+                    rec, pixels, np.float32(coords), labels, 0.95
+                )
+                assert text == lines[-1] and show, checks
+                assert len(checks) == 3 and min(c["lowest_digit_score"] for c in checks) >= 0.90
             for row in json.loads((tmp_path / "ocr.json").read_text()):
                 if row["withheld_reason"]:
                     print("Withheld region", json.dumps(row, sort_keys=True))

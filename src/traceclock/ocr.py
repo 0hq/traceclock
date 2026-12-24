@@ -110,7 +110,8 @@ def _detect(net, page, long_side):
 def _recognize(net, page, poly, labels, sharpen=False):
     widths = np.linalg.norm(poly - np.roll(poly, -1, axis=0), axis=1)
     w, h = max(widths[::2]), max(widths[1::2])
-    scaled = int(np.ceil(48 * w / max(h, 1)))
+    # Nearest pixel minimizes aspect-ratio error for each independent crop.
+    scaled = int(np.rint(48 * w / max(h, 1)))
     if h < 10 or scaled < 8 or scaled > 3200:
         return "", 0.0, 0.0, []
     dest = np.float32([[0, 0], [scaled - 1, 0], [scaled - 1, 47], [0, 47]])
