@@ -114,3 +114,22 @@ def test_aircraft_preset_is_review_only(tmp_path, monkeypatch):
         sounds.run(None, {**config, "labels": ["Bell"]}, tmp_path)
     with pytest.raises(ValueError, match="hop_s"):
         sounds.run(None, {**config, "hop_s": 6}, tmp_path)
+
+
+def test_single_window_inference_preserves_order_and_decisions():
+    from types import SimpleNamespace
+
+    torch = pytest.importorskip("torch")
+    sizes = []
+
+    def model(data):
+        sizes.append(len(data))
+        # Emulate a batch-sensitive backend that crosses a review threshold.
+        return SimpleNamespace(logits=data + (0.0004 if len(data) > 1 else 0))
+
+    x = torch.tensor([[-0.0002], [1.0], [-2.0]])
+    y = sounds._probabilities(model, x, True)
+    assert sizes == [1, 1, 1]
+    assert torch.equal(y, x.sigmoid())
+    assert (y[:, 0] > 0.5).tolist() == [False, True, False]
+    assert sounds._probabilities(model, x, False)[0, 0] > 0.5

@@ -51,3 +51,7 @@ Reproduce the [measured counts](../benchmarks/results/v0.3/aircraft.json) using 
 ```sh
 python benchmarks/aircraft_review.py /path/to/ESC-50 models/sounds
 ```
+
+### CUDA reproducibility
+
+On a B300 in v0.3.0, a repeated input passed alone and in a pair produced a maximum label difference of 0.0000522. This exceeded the regression tolerance. Starting in v0.3.1, CUDA still groups feature preparation and transfers but runs each window through the classifier separately. The model sees a consistent shape, even at the last partial batch. This favors reproducibility over maximum GPU throughput. CPU inference remains batched. Compare scores on the same hardware and software stack. Cross-device bitwise identity is not guaranteed.

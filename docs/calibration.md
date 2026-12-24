@@ -47,4 +47,4 @@ Each row below uses 128 excerpts with 115 central samples from a smoothed refere
 
 All accepted offsets were exact to the second. Two more correct answers were withheld by the gate at low noise. These results offer no evidence that the stricter rule reduced false acceptances in this sample. Keep it optional until field trials justify a default. The development comparison included March positives and April controls. May was reserved for the final negative test. No field recording accuracy follows from this grid-only experiment.
 
-The [control values](../benchmarks/results/v0.3/paired.json), [evaluation](../benchmarks/results/v0.3/may.json) and [code](../benchmarks/grid_controls.py) include archive hashes and backend details. Re-run after any reference, width, model, scoring or filter change.
+The published profile belongs to v0.3.0. Regenerate it on your installed version using the commands above. The [control values](../benchmarks/results/v0.3/paired.json), [evaluation](../benchmarks/results/v0.3/may.json) and [code](../benchmarks/grid_controls.py) include archive hashes and backend details. Re-run after any reference, width, model, scoring or filter change.

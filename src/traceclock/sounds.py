@@ -33,6 +33,16 @@ _LABELS = AIRCRAFT + (
 )
 
 
+def _probabilities(model, features, individual):
+    # CUDA matrix kernels can change reduction order as the batch shrinks.
+    # Keep the forward shape identical even in a partially filled last batch.
+    if individual:
+        import torch
+
+        return torch.cat([model(row).logits.sigmoid() for row in features.split(1)], dim=0)
+    return model(features).logits.sigmoid()
+
+
 def _load(folder, device):
     verify("sounds", folder)
     info = check_device(device)
@@ -60,12 +70,15 @@ def _load(folder, device):
         info["empty_mel_filters"] = int(
             np.count_nonzero(np.max(processor.mel_filters, axis=0) == 0)
         )
+    individual = device.startswith("cuda")
+    info["inference_mode"] = "single-window" if individual else "batched"
     model.eval().to(device)
 
     def infer(batch):
         with torch.inference_mode():
             inputs = processor(batch, sampling_rate=_RATE, return_tensors="pt")
-            return model(inputs.input_values.to(device)).logits.sigmoid().cpu().numpy()
+            features = inputs.input_values.to(device)
+            return _probabilities(model, features, individual).cpu().numpy()
 
     return config.label2id, infer, info
 

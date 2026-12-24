@@ -12,7 +12,7 @@ A case joins those measurements on one UTC timeline. You get an offline HTML rep
 Use Python 3.11 or newer in a fresh virtual environment. Install the tagged version from GitHub.
 
 ```sh
-python -m pip install "traceclock @ git+https://github.com/0hq/traceclock.git@v0.3.0"
+python -m pip install "traceclock @ git+https://github.com/0hq/traceclock.git@v0.3.1"
 traceclock demo -o harbor
 ```
 
