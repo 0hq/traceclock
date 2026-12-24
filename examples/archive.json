@@ -1,0 +1,22 @@
+{
+  "title": "Historical grid reconstruction",
+  "notes": "Example only. Replace both sample dates with independently established recording start times before testing a tape.",
+  "analyses": [
+    {
+      "method": "enf", "id": "station-a", "input": "a.wav",
+      "options": {"start": "1973-10-01T16:00:00Z", "nominal": 60}
+    },
+    {
+      "method": "enf", "id": "station-b", "input": "b.wav",
+      "options": {"start": "1973-10-01T16:01:00Z", "nominal": 60}
+    },
+    {
+      "method": "archive", "id": "overlap", "input": "@station-a/enf.csv",
+      "options": {"references": ["@station-b/enf.csv"], "nominal": 60}
+    },
+    {
+      "method": "enf", "id": "unknown", "input": "excerpt.wav",
+      "options": {"reference": "@overlap/grid.csv", "nominal": 60}
+    }
+  ]
+}

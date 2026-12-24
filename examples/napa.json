@@ -1,0 +1,32 @@
+{
+  "title": "Napa County \u00b7 four Friday afternoons",
+  "notes": "Illustrative weather assumptions at 2 pm PST. The station differs from the hill and each date is represented by just one observation. A missing field excludes the date.",
+  "analyses": [
+    {
+      "method": "environment",
+      "input": "weather.csv",
+      "options": {
+        "times": [
+          "1996-01-05T22:00:00Z",
+          "1996-01-12T22:00:00Z",
+          "1996-01-19T22:00:00Z",
+          "1996-01-26T22:00:00Z"
+        ],
+        "observations": [
+          {
+            "field": "cloud_oktas",
+            "min": 2,
+            "max": 6,
+            "sigma": 1.5
+          },
+          {
+            "field": "base_ft",
+            "min": 2000,
+            "max": 5000,
+            "sigma": 2000
+          }
+        ]
+      }
+    }
+  ]
+}
